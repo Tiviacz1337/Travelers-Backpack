@@ -55,6 +55,7 @@ import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import net.neoforged.neoforge.transfer.transaction.Transaction;
 
 import java.util.Map;
@@ -179,6 +180,9 @@ public class TravelersBackpackItem extends BlockItem {
             if(i > 0) {
                 this.playInsertSound(player);
                 other.shrink(i);
+                if(slot instanceof ResourceHandlerSlot) {
+                    slot.set(stack);
+                }
             }
             return true;
         }
