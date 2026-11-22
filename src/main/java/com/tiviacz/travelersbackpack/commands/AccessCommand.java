@@ -6,7 +6,7 @@ import com.mojang.brigadier.exceptions.CommandSyntaxException;
 import com.tiviacz.travelersbackpack.blockentity.BackpackBlockEntity;
 import com.tiviacz.travelersbackpack.capability.AttachmentUtils;
 import com.tiviacz.travelersbackpack.inventory.BackpackContainer;
-import com.tiviacz.travelersbackpack.util.Reference;
+import com.tiviacz.travelersbackpack.inventory.OpenContext;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -46,7 +46,7 @@ public class AccessCommand {
         ItemStack stack = AttachmentUtils.getWearingBackpack(target);
 
         if(hasBackpack) {
-            BackpackContainer.openAnotherPlayerBackpack(self, target, stack, Reference.WEARABLE_SCREEN_ID);
+            BackpackContainer.openAnotherPlayerBackpack(self, target, stack, OpenContext.EQUIPPED);
             source.sendSuccess(() -> Component.literal("Accessing backpack of " + target.getDisplayName().getString()), true);
             return 1;
         } else {

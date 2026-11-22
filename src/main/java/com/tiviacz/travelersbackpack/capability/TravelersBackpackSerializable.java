@@ -1,10 +1,10 @@
 package com.tiviacz.travelersbackpack.capability;
 
 import com.tiviacz.travelersbackpack.inventory.BackpackWrapper;
+import com.tiviacz.travelersbackpack.inventory.OpenContext;
 import com.tiviacz.travelersbackpack.items.TravelersBackpackItem;
 import com.tiviacz.travelersbackpack.network.ClientboundSyncAttachmentPacket;
 import com.tiviacz.travelersbackpack.network.ClientboundSyncComponentsPacket;
-import com.tiviacz.travelersbackpack.util.Reference;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
@@ -41,7 +41,7 @@ public class TravelersBackpackSerializable implements ITravelersBackpack, INBTSe
         if(!(stack.getItem() instanceof TravelersBackpackItem)) return;
 
         this.backpack = stack;
-        this.backpackWrapper = new BackpackWrapper(this.backpack, Reference.WEARABLE_SCREEN_ID, this.player);
+        this.backpackWrapper = new BackpackWrapper(this.backpack, OpenContext.EQUIPPED, this.player);
         this.backpackWrapper.setBackpackOwner(this.player);
 
         //Update client
