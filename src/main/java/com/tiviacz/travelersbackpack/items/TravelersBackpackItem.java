@@ -17,6 +17,7 @@ import com.tiviacz.travelersbackpack.init.ModItems;
 import com.tiviacz.travelersbackpack.inventory.BackpackContainer;
 import com.tiviacz.travelersbackpack.inventory.BackpackWrapper;
 import com.tiviacz.travelersbackpack.inventory.FluidTankItemWrapper;
+import com.tiviacz.travelersbackpack.inventory.OpenContext;
 import com.tiviacz.travelersbackpack.inventory.Tiers;
 import com.tiviacz.travelersbackpack.inventory.menu.slot.BackpackSlotItemHandler;
 import com.tiviacz.travelersbackpack.inventory.upgrades.tanks.TanksUpgrade;
@@ -130,7 +131,7 @@ public class TravelersBackpackItem extends BlockItem {
 
         if(!TravelersBackpackConfig.SERVER.backpackSettings.allowOnlyEquippedBackpack.get()) {
             if(!level.isClientSide) {
-                BackpackContainer.openBackpack((ServerPlayer)player, player.getInventory().getSelected(), Reference.ITEM_SCREEN_ID, player.getInventory().selected);
+                BackpackContainer.openBackpack((ServerPlayer)player, player.getInventory().getSelected(), OpenContext.ITEM, player.getInventory().selected);
             }
         } else {
             if(!CapabilityUtils.isWearingBackpack(player) && !TravelersBackpack.enableIntegration()) {
@@ -274,7 +275,7 @@ public class TravelersBackpackItem extends BlockItem {
                 count.set(k - result.getCount());
             });
             return count.get();
-            //BackpackWrapper wrapper = new BackpackWrapper(backpackStack, Reference.ITEM_SCREEN_ID, player, player.level(), CapabilityUtils.STORAGE_ONLY);
+            //BackpackWrapper wrapper = new BackpackWrapper(backpackStack, OpenContext.ITEM, player, player.level(), CapabilityUtils.STORAGE_ONLY);
             //StorageAccessWrapper slotsAwareStorage = new StorageAccessWrapper(wrapper, wrapper.getStorage());
             //ItemStack result = InventoryHelper.addItemStackToHandler(slotsAwareStorage, insertedStack, simulate);
             //return k - result.getCount();
@@ -284,7 +285,7 @@ public class TravelersBackpackItem extends BlockItem {
     }
 
     /*private static Optional<ItemStack> removeOne(Player player, ItemStack backpackStack) {
-        BackpackWrapper wrapper = new BackpackWrapper(backpackStack, Reference.ITEM_SCREEN_ID, player, player.level(), CapabilityUtils.STORAGE_ONLY);
+        BackpackWrapper wrapper = new BackpackWrapper(backpackStack, OpenContext.ITEM, player, player.level(), CapabilityUtils.STORAGE_ONLY);
         ContainerSorter.CustomWrapper slotsAwareStorage = new ContainerSorter.CustomWrapper(wrapper, wrapper.getStorage());
         if(!InventoryHelper.isEmpty(slotsAwareStorage)) {
             int lastSlot = -1;

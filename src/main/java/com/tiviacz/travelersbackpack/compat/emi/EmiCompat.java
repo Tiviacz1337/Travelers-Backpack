@@ -10,7 +10,6 @@ import com.tiviacz.travelersbackpack.inventory.menu.BackpackBaseMenu;
 import com.tiviacz.travelersbackpack.inventory.menu.slot.DisabledSlot;
 import com.tiviacz.travelersbackpack.inventory.upgrades.crafting.CraftingUpgrade;
 import com.tiviacz.travelersbackpack.network.ServerboundActionTagPacket;
-import com.tiviacz.travelersbackpack.util.Reference;
 import dev.emi.emi.api.EmiEntrypoint;
 import dev.emi.emi.api.EmiPlugin;
 import dev.emi.emi.api.EmiRegistry;
@@ -72,7 +71,7 @@ public class EmiCompat implements EmiPlugin {
             }
             //Player Inv
             for(int i = handler.PLAYER_INV_START; i < handler.PLAYER_HOT_END; i++) {
-                if(handler.getWrapper().getScreenID() == Reference.ITEM_SCREEN_ID && handler.getSlot(i) instanceof DisabledSlot)
+                if(handler.getWrapper().getOpenContext().isItem() && handler.getSlot(i) instanceof DisabledSlot)
                     continue;
 
                 list.add(handler.getSlot(i));

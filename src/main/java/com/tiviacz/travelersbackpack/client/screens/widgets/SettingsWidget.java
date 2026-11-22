@@ -5,7 +5,6 @@ import com.tiviacz.travelersbackpack.client.screens.AbstractBackpackScreen;
 import com.tiviacz.travelersbackpack.client.screens.BackpackScreen;
 import com.tiviacz.travelersbackpack.inventory.upgrades.Point;
 import com.tiviacz.travelersbackpack.network.ServerboundActionTagPacket;
-import com.tiviacz.travelersbackpack.util.Reference;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
@@ -33,7 +32,7 @@ public class SettingsWidget extends WidgetBase<AbstractBackpackScreen<?>> {
     }
 
     public int getSettingsUser() {
-        if(this.screen.getWrapper().getScreenID() == Reference.BLOCK_ENTITY_SCREEN_ID) {
+        if(this.screen.getWrapper().getOpenContext().isBlockEntity()) {
             BlockPos pos = this.screen.getWrapper().getBackpackPos();
             if(pos != null) {
                 return ((BackpackBlockEntity)this.screen.getScreenPlayer().level().getBlockEntity(pos)).getSettingsUser();
@@ -48,7 +47,7 @@ public class SettingsWidget extends WidgetBase<AbstractBackpackScreen<?>> {
             if(this.isSettingsScreen) {
                 guiGraphics.renderTooltip(screen.getFont(), Component.translatable("screen.travelersbackpack.settings_back"), mouseX, mouseY);
             } else {
-                if(this.screen.getWrapper().getScreenID() != Reference.BLOCK_ENTITY_SCREEN_ID) {
+                if(!this.screen.getWrapper().getOpenContext().isBlockEntity()) {
                     if(!this.screen.getWrapper().isOwner(this.screen.getScreenPlayer())) {
                         guiGraphics.renderTooltip(screen.getFont(), Component.translatable("screen.travelersbackpack.settings_owner"), mouseX, mouseY);
                         return;
@@ -64,11 +63,11 @@ public class SettingsWidget extends WidgetBase<AbstractBackpackScreen<?>> {
 
     @Override
     public boolean mouseClicked(double pMouseX, double pMouseY, int pButton) {
-        if(this.screen.getWrapper().getScreenID() != Reference.BLOCK_ENTITY_SCREEN_ID && !this.screen.getWrapper().isOwner(this.screen.getScreenPlayer())) {
+        if(!this.screen.getWrapper().getOpenContext().isBlockEntity() && !this.screen.getWrapper().isOwner(this.screen.getScreenPlayer())) {
             return false;
         }
 
-        if(this.screen.getWrapper().getScreenID() == Reference.BLOCK_ENTITY_SCREEN_ID && (getSettingsUser() != -1 && !this.isSettingsScreen)) {
+        if(this.screen.getWrapper().getOpenContext().isBlockEntity() && (getSettingsUser() != -1 && !this.isSettingsScreen)) {
             return false;
         }
 

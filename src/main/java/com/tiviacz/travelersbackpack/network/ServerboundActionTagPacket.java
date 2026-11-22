@@ -3,9 +3,9 @@ package com.tiviacz.travelersbackpack.network;
 import com.tiviacz.travelersbackpack.capability.CapabilityUtils;
 import com.tiviacz.travelersbackpack.common.ServerActions;
 import com.tiviacz.travelersbackpack.inventory.BackpackContainer;
+import com.tiviacz.travelersbackpack.inventory.OpenContext;
 import com.tiviacz.travelersbackpack.inventory.upgrades.tanks.TankActions;
 import com.tiviacz.travelersbackpack.util.PacketDistributorHelper;
-import com.tiviacz.travelersbackpack.util.Reference;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.FriendlyByteBuf;
@@ -60,7 +60,7 @@ public record ServerboundActionTagPacket(CompoundTag actionTag) {
                 }
                 case OPEN_SCREEN -> {
                     if(CapabilityUtils.isWearingBackpack(player)) {
-                        BackpackContainer.openBackpack(player, CapabilityUtils.getWearingBackpack(player), Reference.WEARABLE_SCREEN_ID);
+                        BackpackContainer.openBackpack(player, CapabilityUtils.getWearingBackpack(player), OpenContext.EQUIPPED);
                     }
                 }
                 case OPEN_BACKPACK -> {

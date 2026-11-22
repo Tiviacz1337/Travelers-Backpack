@@ -17,7 +17,6 @@ import com.tiviacz.travelersbackpack.inventory.upgrades.UpgradeBase;
 import com.tiviacz.travelersbackpack.inventory.upgrades.filter.FilterHandler;
 import com.tiviacz.travelersbackpack.inventory.upgrades.filter.IFilterSlots;
 import com.tiviacz.travelersbackpack.util.InventoryHelper;
-import com.tiviacz.travelersbackpack.util.Reference;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.NonNullList;
 import net.minecraft.world.entity.EntityType;
@@ -98,7 +97,7 @@ public class RefillUpgrade extends UpgradeBase<RefillUpgrade> implements IEnable
             return;
         }
 
-        if(getUpgradeManager().getWrapper().getScreenID() == Reference.BLOCK_ENTITY_SCREEN_ID) {
+        if(getUpgradeManager().getWrapper().getOpenContext().isBlockEntity()) {
             level.getEntities(EntityType.PLAYER, new AABB(pos).inflate(REFILL_RANGE), p -> true).forEach(p -> p.getCapability(ForgeCapabilities.ITEM_HANDLER).ifPresent((playerInvHandler -> tryRefillItems(playerInvHandler, p))));
         } else {
             player.getCapability(ForgeCapabilities.ITEM_HANDLER).ifPresent((playerInvHandler -> tryRefillItems(playerInvHandler, player)));

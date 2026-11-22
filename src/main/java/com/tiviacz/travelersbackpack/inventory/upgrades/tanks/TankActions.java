@@ -31,10 +31,10 @@ public class TankActions {
                 //Fluid sound
                 SoundEvent fluidSound = tank.isEmpty() ? SoundEvents.BUCKET_EMPTY : tank.getFluid().getFluid().getFluidType().getSound(tank.getFluid(), SoundActions.BUCKET_EMPTY);
 
-                FluidActionResult result = FluidUtil.tryEmptyContainer(carried, tank, wrapper.getBackpackTankCapacity(), wrapper.getScreenID() == Reference.ITEM_SCREEN_ID ? null : player, true);
+                FluidActionResult result = FluidUtil.tryEmptyContainer(carried, tank, wrapper.getBackpackTankCapacity(), wrapper.getOpenContext().isItem() ? null : player, true);
                 if(result.isSuccess()) {
                     //Play client only sound for item
-                    if(wrapper.getScreenID() == Reference.ITEM_SCREEN_ID) {
+                    if(wrapper.getOpenContext().isItem()) {
                         InventoryActions.playFluidSound(wrapper.getBackpackOwner(), wrapper.getPlayersUsing(), fluidSound, false);
                     }
                     menu.setCarried(result.getResult());
@@ -49,7 +49,7 @@ public class TankActions {
                 //Fluid sound
                 SoundEvent fluidSound = tank.isEmpty() ? SoundEvents.BUCKET_FILL : tank.getFluid().getFluid().getFluidType().getSound(tank.getFluid(), SoundActions.BUCKET_FILL);
 
-                FluidActionResult result = FluidUtil.tryFillContainer(carried, tank, wrapper.getBackpackTankCapacity(), wrapper.getScreenID() == Reference.ITEM_SCREEN_ID ? null : player, true);
+                FluidActionResult result = FluidUtil.tryFillContainer(carried, tank, wrapper.getBackpackTankCapacity(), wrapper.getOpenContext().isItem() ? null : player, true);
                 if(result.isSuccess()) {
                     if(carriedCopy.getCount() > 0) {
                         player.getInventory().placeItemBackInInventory(result.getResult());
@@ -58,7 +58,7 @@ public class TankActions {
                         menu.setCarried(result.getResult());
                     }
                     //Play client only sound for item
-                    if(wrapper.getScreenID() == Reference.ITEM_SCREEN_ID) {
+                    if(wrapper.getOpenContext().isItem()) {
                         InventoryActions.playFluidSound(wrapper.getBackpackOwner(), wrapper.getPlayersUsing(), fluidSound, true);
                     }
                 }

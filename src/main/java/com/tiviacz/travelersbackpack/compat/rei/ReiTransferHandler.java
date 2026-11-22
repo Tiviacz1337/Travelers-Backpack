@@ -5,7 +5,6 @@ import com.tiviacz.travelersbackpack.inventory.menu.BackpackBaseMenu;
 import com.tiviacz.travelersbackpack.inventory.menu.slot.DisabledSlot;
 import com.tiviacz.travelersbackpack.inventory.upgrades.crafting.CraftingUpgrade;
 import com.tiviacz.travelersbackpack.network.ServerboundActionTagPacket;
-import com.tiviacz.travelersbackpack.util.Reference;
 import me.shedaniel.rei.api.client.registry.transfer.simple.SimpleTransferHandler;
 import me.shedaniel.rei.api.common.transfer.info.stack.SlotAccessor;
 import me.shedaniel.rei.plugin.common.BuiltinPlugin;
@@ -49,7 +48,7 @@ public class ReiTransferHandler implements SimpleTransferHandler {
             }
             //Player Inv
             for(int i = menu.PLAYER_INV_START; i < menu.PLAYER_HOT_END; i++) {
-                if(menu.getWrapper().getScreenID() == Reference.ITEM_SCREEN_ID && menu.getSlot(i) instanceof DisabledSlot)
+                if(menu.getWrapper().getOpenContext().isItem() && menu.getSlot(i) instanceof DisabledSlot)
                     continue;
 
                 list.add(SlotAccessor.fromSlot(menu.getSlot(i)));

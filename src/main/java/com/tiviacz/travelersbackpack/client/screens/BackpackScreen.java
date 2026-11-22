@@ -17,7 +17,6 @@ import com.tiviacz.travelersbackpack.items.TravelersBackpackItem;
 import com.tiviacz.travelersbackpack.items.upgrades.TanksUpgradeItem;
 import com.tiviacz.travelersbackpack.network.ServerboundActionTagPacket;
 import com.tiviacz.travelersbackpack.util.KeyHelper;
-import com.tiviacz.travelersbackpack.util.Reference;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
@@ -256,13 +255,13 @@ public class BackpackScreen extends AbstractBackpackScreen<BackpackBaseMenu> imp
     public void initButtons() {
         buttons.clear();
         int xOffset = 0;
-        if(getWrapper().getScreenID() == Reference.ITEM_SCREEN_ID) {
+        if(getWrapper().getOpenContext().isItem()) {
             if(!TravelersBackpack.enableIntegration()) {
                 buttons.add(new EquipButton(this, getWrapper().getBackpackSlotIndex() == getScreenPlayer().getInventory().selected));
                 xOffset += 12;
             }
         }
-        if(getWrapper().getScreenID() == Reference.WEARABLE_SCREEN_ID && getWrapper().isOwner(getMenu().player)) {
+        if(getWrapper().getOpenContext().isEquipped() && getWrapper().isOwner(getMenu().player)) {
             buttons.add(new MoreButton(this));
 
             if(!TravelersBackpack.enableIntegration()) {
@@ -284,7 +283,7 @@ public class BackpackScreen extends AbstractBackpackScreen<BackpackBaseMenu> imp
                 buttons.remove(0);
             }
         }
-        if(getWrapper().getScreenID() == Reference.BLOCK_ENTITY_SCREEN_ID) {
+        if(getWrapper().getOpenContext().isBlockEntity()) {
             buttons.add(new MoreButton(this));
             if(wrapper.getSleepingBagColor() != -1) {
                 buttons.add(new SleepingBagButton(this, false, xOffset));

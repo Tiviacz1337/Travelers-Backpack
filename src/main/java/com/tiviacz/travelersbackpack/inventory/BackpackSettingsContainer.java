@@ -2,7 +2,6 @@ package com.tiviacz.travelersbackpack.inventory;
 
 import com.tiviacz.travelersbackpack.capability.CapabilityUtils;
 import com.tiviacz.travelersbackpack.inventory.menu.BackpackSettingsMenu;
-import com.tiviacz.travelersbackpack.util.Reference;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.network.chat.Component;
@@ -16,8 +15,23 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.network.NetworkHooks;
 import org.jetbrains.annotations.Nullable;
 
-public record BackpackSettingsContainer(ItemStack stack, Player player, int screenID,
+public record BackpackSettingsContainer(ItemStack stack, Player player, OpenContext openContext,
                                         int index) implements MenuProvider, Nameable {
+    /**
+     * @deprecated Use {@link #BackpackSettingsContainer(ItemStack, Player, OpenContext, int)} instead.
+     */
+    @Deprecated
+    public BackpackSettingsContainer(ItemStack stack, Player player, int screenID, int index) {
+        this(stack, player, OpenContext.fromId(screenID), index);
+    }
+
+    /**
+     * @deprecated Use {@link #openContext()} instead.
+     */
+    @Deprecated
+    public int screenID() {
+        return this.openContext.getId();
+    }
 
     @Override
     public Component getName() {
@@ -29,27 +43,43 @@ public record BackpackSettingsContainer(ItemStack stack, Player player, int scre
         return Component.translatable("screen.travelersbackpack.item");
     }
 
-    public static FriendlyByteBuf saveSettingsExtraData(FriendlyByteBuf buf, int screenID, int index) {
+    public static FriendlyByteBuf saveSettingsExtraData(FriendlyByteBuf buf, OpenContext openContext, int index) {
         buf.writeBoolean(false);
-        buf.writeInt(screenID);
+        buf.writeInt(openContext.getId());
         buf.writeBlockPos(BlockPos.ZERO); //Not used
         buf.writeInt(index);
         return buf;
     }
 
+    /**
+     * @deprecated Use {@link #saveSettingsExtraData(FriendlyByteBuf, OpenContext, int)} instead.
+     */
+    @Deprecated
+    public static FriendlyByteBuf saveSettingsExtraData(FriendlyByteBuf buf, int screenID, int index) {
+        return saveSettingsExtraData(buf, OpenContext.fromId(screenID), index);
+    }
+
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(int pContainerId, Inventory pPlayerInventory, Player pPlayer) {
-        if(this.screenID == Reference.WEARABLE_SCREEN_ID) {
+        if(this.openContext.isEquipped()) {
             return new BackpackSettingsMenu(pContainerId, pPlayerInventory, CapabilityUtils.getBackpackWrapper(this.player));
         } else {
-            return new BackpackSettingsMenu(pContainerId, pPlayerInventory, new BackpackWrapper(this.stack, this.screenID, pPlayer, this.index));
+            return new BackpackSettingsMenu(pContainerId, pPlayerInventory, new BackpackWrapper(this.stack, this.openContext, pPlayer, this.index));
         }
     }
 
-    public static void openSettings(ServerPlayer serverPlayerEntity, ItemStack stack, int screenID, int index) {
+    public static void openSettings(ServerPlayer serverPlayerEntity, ItemStack stack, OpenContext openContext, int index) {
         if(!serverPlayerEntity.level().isClientSide) {
-            NetworkHooks.openScreen(serverPlayerEntity, new BackpackSettingsContainer(stack, serverPlayerEntity, screenID, index), buf -> saveSettingsExtraData(buf, screenID, index));
+            NetworkHooks.openScreen(serverPlayerEntity, new BackpackSettingsContainer(stack, serverPlayerEntity, openContext, index), buf -> saveSettingsExtraData(buf, openContext, index));
         }
+    }
+
+    /**
+     * @deprecated Use {@link #openSettings(ServerPlayer, ItemStack, OpenContext, int)} instead.
+     */
+    @Deprecated
+    public static void openSettings(ServerPlayer serverPlayerEntity, ItemStack stack, int screenID, int index) {
+        openSettings(serverPlayerEntity, stack, OpenContext.fromId(screenID), index);
     }
 }
