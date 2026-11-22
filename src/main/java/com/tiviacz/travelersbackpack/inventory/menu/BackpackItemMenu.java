@@ -92,7 +92,7 @@ public class BackpackItemMenu extends BackpackBaseMenu {
         if(player.containerMenu instanceof BackpackBaseMenu && player.level().isClientSide) {
             return;
         }
-        this.wrapper.playersUsing.remove(player);
+        this.wrapper.invalidateUser(player);
         super.removed(player);
     }
 
