@@ -57,7 +57,7 @@ public record BackpackSettingsContainer(ItemStack stack, Player player, OpenCont
         if(this.openContext.isEquipped()) {
             return new BackpackSettingsMenu(pContainerId, pPlayerInventory, ComponentUtils.getBackpackWrapper(this.player));
         } else {
-            return new BackpackSettingsMenu(pContainerId, pPlayerInventory, new BackpackWrapper(this.stack, this.openContext, pPlayer, pPlayer.level(), this.index));
+            return new BackpackSettingsMenu(pContainerId, pPlayerInventory, new BackpackWrapper(this.stack, this.openContext, pPlayer, this.index));
         }
     }
 
@@ -84,7 +84,7 @@ public record BackpackSettingsContainer(ItemStack stack, Player player, OpenCont
                     if(openContext.isEquipped()) {
                         return new BackpackSettingsMenu(i, inventory, ComponentUtils.getBackpackWrapper(player));
                     } else {
-                        return new BackpackSettingsMenu(i, inventory, new BackpackWrapper(stack, openContext, player, player.level(), index));
+                        return new BackpackSettingsMenu(i, inventory, new BackpackWrapper(stack, openContext, player, index));
                     }
                 }
             });

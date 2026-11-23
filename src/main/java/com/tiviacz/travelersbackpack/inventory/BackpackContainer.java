@@ -71,7 +71,7 @@ public class BackpackContainer implements MenuProvider, Nameable {
         if(this.openContext.isEquipped()) {
             return new BackpackItemMenu(pContainerId, pPlayerInventory, ComponentUtils.getBackpackWrapper(this.player));
         } else {
-            return new BackpackItemMenu(pContainerId, pPlayerInventory, new BackpackWrapper(this.stack, this.openContext, pPlayer, pPlayer.level(), this.index));
+            return new BackpackItemMenu(pContainerId, pPlayerInventory, new BackpackWrapper(this.stack, this.openContext, pPlayer, this.index));
         }
     }
 
@@ -106,7 +106,7 @@ public class BackpackContainer implements MenuProvider, Nameable {
                     if(openContext.isEquipped()) {
                         return new BackpackItemMenu(i, inventory, ComponentUtils.getBackpackWrapper(player));
                     } else {
-                        return new BackpackItemMenu(i, inventory, new BackpackWrapper(stack, openContext, player, player.level()));
+                        return new BackpackItemMenu(i, inventory, new BackpackWrapper(stack, openContext, player));
                     }
                 }
             });
@@ -137,7 +137,7 @@ public class BackpackContainer implements MenuProvider, Nameable {
                     if(openContext.isEquipped()) {
                         return new BackpackItemMenu(i, inventory, ComponentUtils.getBackpackWrapper(player));
                     } else {
-                        return new BackpackItemMenu(i, inventory, new BackpackWrapper(stack, openContext, player, player.level(), index));
+                        return new BackpackItemMenu(i, inventory, new BackpackWrapper(stack, openContext, player, index));
                     }
                 }
             });
@@ -164,7 +164,7 @@ public class BackpackContainer implements MenuProvider, Nameable {
                     if(openContext.isEquipped()) {
                         return new BackpackItemMenu(i, inventory, ComponentUtils.getBackpackWrapper(targetPlayer));
                     } else {
-                        return new BackpackItemMenu(i, inventory, new BackpackWrapper(stack, openContext, player, player.level()));
+                        return new BackpackItemMenu(i, inventory, new BackpackWrapper(stack, openContext, player));
                     }
                 }
             });
