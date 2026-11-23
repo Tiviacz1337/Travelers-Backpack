@@ -12,7 +12,6 @@ import com.tiviacz.travelersbackpack.inventory.upgrades.Point;
 import com.tiviacz.travelersbackpack.inventory.upgrades.filter.FilterHandler;
 import com.tiviacz.travelersbackpack.util.InventoryHelper;
 import com.tiviacz.travelersbackpack.util.NbtHelper;
-import com.tiviacz.travelersbackpack.util.Reference;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
 import net.minecraft.core.BlockPos;
@@ -60,7 +59,7 @@ public class AutoPickupUpgrade extends FilterUpgradeBase<AutoPickupUpgrade, Auto
 
     @Override
     public void tick(@Nullable Player player, Level level, BlockPos pos, int currentTick) {
-        if(getUpgradeManager().getWrapper().getScreenID() != Reference.BLOCK_ENTITY_SCREEN_ID) {
+        if(!getUpgradeManager().getWrapper().getOpenContext().isBlockEntity()) {
             return;
         }
         if(getCooldown() == 0) {

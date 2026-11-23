@@ -3,9 +3,9 @@ package com.tiviacz.travelersbackpack.component;
 import com.mojang.datafixers.util.Pair;
 import com.tiviacz.travelersbackpack.init.ModDataHelper;
 import com.tiviacz.travelersbackpack.inventory.BackpackWrapper;
+import com.tiviacz.travelersbackpack.inventory.OpenContext;
 import com.tiviacz.travelersbackpack.items.TravelersBackpackItem;
 import com.tiviacz.travelersbackpack.util.NbtHelper;
-import com.tiviacz.travelersbackpack.util.Reference;
 import dev.onyxstudios.cca.api.v3.component.ComponentProvider;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -44,7 +44,7 @@ public class TravelersBackpackComponent implements ITravelersBackpack {
         if(!(stack.getItem() instanceof TravelersBackpackItem)) return;
 
         this.backpack = stack;
-        this.backpackWrapper = new BackpackWrapper(this.backpack, Reference.WEARABLE_SCREEN_ID, this.player, this.player.level());
+        this.backpackWrapper = new BackpackWrapper(this.backpack, OpenContext.EQUIPPED, this.player, this.player.level());
         this.backpackWrapper.setBackpackOwner(this.player);
 
         //Update client

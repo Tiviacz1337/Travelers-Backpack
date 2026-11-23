@@ -4,9 +4,9 @@ import com.tiviacz.travelersbackpack.common.ServerActions;
 import com.tiviacz.travelersbackpack.component.ComponentUtils;
 import com.tiviacz.travelersbackpack.init.ModNetwork;
 import com.tiviacz.travelersbackpack.inventory.BackpackContainer;
+import com.tiviacz.travelersbackpack.inventory.OpenContext;
 import com.tiviacz.travelersbackpack.inventory.upgrades.tanks.TankActions;
 import com.tiviacz.travelersbackpack.util.PacketDistributorHelper;
-import com.tiviacz.travelersbackpack.util.Reference;
 import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -62,7 +62,7 @@ public record ServerboundActionTagPacket(CompoundTag actionTag) implements IPack
                 }
                 case OPEN_SCREEN -> {
                     if(ComponentUtils.isWearingBackpack(player)) {
-                        BackpackContainer.openBackpack(player, ComponentUtils.getWearingBackpack(player), Reference.WEARABLE_SCREEN_ID);
+                        BackpackContainer.openBackpack(player, ComponentUtils.getWearingBackpack(player), OpenContext.EQUIPPED);
                     }
                 }
                 case OPEN_BACKPACK -> {
