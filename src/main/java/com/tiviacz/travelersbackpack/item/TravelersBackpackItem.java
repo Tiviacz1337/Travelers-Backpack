@@ -12,11 +12,11 @@ import com.tiviacz.travelersbackpack.init.ModDataComponents;
 import com.tiviacz.travelersbackpack.init.ModItems;
 import com.tiviacz.travelersbackpack.inventory.BackpackContainer;
 import com.tiviacz.travelersbackpack.inventory.BackpackWrapper;
+import com.tiviacz.travelersbackpack.inventory.OpenContext;
 import com.tiviacz.travelersbackpack.inventory.Tiers;
 import com.tiviacz.travelersbackpack.inventory.menu.slot.BackpackSlotItemHandler;
 import com.tiviacz.travelersbackpack.util.InventoryHelper;
 import com.tiviacz.travelersbackpack.util.KeyHelper;
-import com.tiviacz.travelersbackpack.util.Reference;
 import com.tiviacz.travelersbackpack.util.TextUtils;
 import net.minecraft.ChatFormatting;
 import net.minecraft.advancements.CriteriaTriggers;
@@ -110,7 +110,7 @@ public class TravelersBackpackItem extends BlockItem {
 
         if(!TravelersBackpackConfig.getConfig().backpackSettings.allowOnlyEquippedBackpack) {
             if(!level.isClientSide) {
-                BackpackContainer.openBackpack((ServerPlayer)player, player.getInventory().getSelected(), Reference.ITEM_SCREEN_ID, player.getInventory().selected);
+                BackpackContainer.openBackpack((ServerPlayer)player, player.getInventory().getSelected(), OpenContext.ITEM, player.getInventory().selected);
             }
         } else {
             if(!ComponentUtils.isWearingBackpack(player) && !TravelersBackpack.enableIntegration()) {

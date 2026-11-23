@@ -4,7 +4,6 @@ import com.mojang.datafixers.util.Pair;
 import com.tiviacz.travelersbackpack.inventory.BackpackWrapper;
 import com.tiviacz.travelersbackpack.inventory.handler.ItemStackHandler;
 import com.tiviacz.travelersbackpack.util.ItemStackUtils;
-import com.tiviacz.travelersbackpack.util.Reference;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.NotNull;
@@ -58,7 +57,7 @@ public class ContainerSorter {
         InvWrapper playerStacks = new InvWrapper(player.getInventory());
         for(int i = shiftPressed ? 0 : 9; i < 36; ++i) {
             ItemStack playerStack = playerStacks.getStackInSlot(i);
-            if(playerStack.isEmpty() || (backpackWrapper.getScreenID() == Reference.ITEM_SCREEN_ID && i == (backpackWrapper.getBackpackSlotIndex() == -1 ? player.getInventory().selected : backpackWrapper.getBackpackSlotIndex())))
+            if(playerStack.isEmpty() || (backpackWrapper.getOpenContext().isItem() && i == (backpackWrapper.getBackpackSlotIndex() == -1 ? player.getInventory().selected : backpackWrapper.getBackpackSlotIndex())))
                 continue;
             CustomWrapper storage = new CustomWrapper(backpackWrapper, backpackWrapper.getStorage());
             boolean hasExistingStack = IntStream.range(0, storage.getSlots()).mapToObj(storage::getStackInSlot).filter(existing -> !existing.isEmpty()).anyMatch(existing -> existing.getItem() == playerStack.getItem());
@@ -81,7 +80,7 @@ public class ContainerSorter {
             for(Pair<Integer, Pair<ItemStack, Boolean>> pair : backpackWrapper.getMemorySlots()) {
                 for(int i = shiftPressed ? 0 : 9; i < 36; ++i) {
                     ItemStack playerStack = playerStacks.getStackInSlot(i);
-                    if(playerStack.isEmpty() || (backpackWrapper.getScreenID() == Reference.ITEM_SCREEN_ID && i == (backpackWrapper.getBackpackSlotIndex() == -1 ? player.getInventory().selected : backpackWrapper.getBackpackSlotIndex())))
+                    if(playerStack.isEmpty() || (backpackWrapper.getOpenContext().isItem() && i == (backpackWrapper.getBackpackSlotIndex() == -1 ? player.getInventory().selected : backpackWrapper.getBackpackSlotIndex())))
                         continue;
                     CustomWrapper wrapper = new CustomWrapper(backpackWrapper, backpackWrapper.getStorage());
                     ItemStack extSimulate = playerStacks.extractItem(i, Integer.MAX_VALUE, true);
@@ -101,7 +100,7 @@ public class ContainerSorter {
         //Run for Normal Slots
         for(int i = shiftPressed ? 0 : 9; i < 36; ++i) {
             ItemStack playerStack = playerStacks.getStackInSlot(i);
-            if(playerStack.isEmpty() || (backpackWrapper.getScreenID() == Reference.ITEM_SCREEN_ID && i == (backpackWrapper.getBackpackSlotIndex() == -1 ? player.getInventory().selected : backpackWrapper.getBackpackSlotIndex())))
+            if(playerStack.isEmpty() || (backpackWrapper.getOpenContext().isItem() && i == (backpackWrapper.getBackpackSlotIndex() == -1 ? player.getInventory().selected : backpackWrapper.getBackpackSlotIndex())))
                 continue;
             CustomWrapper wrapper = new CustomWrapper(backpackWrapper, backpackWrapper.getStorage());
             ItemStack ext = playerStacks.extractItem(i, Integer.MAX_VALUE, false);

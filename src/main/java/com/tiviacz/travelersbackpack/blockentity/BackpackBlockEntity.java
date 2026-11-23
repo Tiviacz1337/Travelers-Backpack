@@ -9,13 +9,13 @@ import com.tiviacz.travelersbackpack.init.*;
 import com.tiviacz.travelersbackpack.inventory.BackpackWrapper;
 import com.tiviacz.travelersbackpack.inventory.FluidTank;
 import com.tiviacz.travelersbackpack.inventory.FluidVariantWrapper;
+import com.tiviacz.travelersbackpack.inventory.OpenContext;
 import com.tiviacz.travelersbackpack.inventory.Tiers;
 import com.tiviacz.travelersbackpack.inventory.handler.ItemStackHandler;
 import com.tiviacz.travelersbackpack.inventory.menu.BackpackBlockEntityMenu;
 import com.tiviacz.travelersbackpack.inventory.menu.BackpackSettingsMenu;
 import com.tiviacz.travelersbackpack.item.TravelersBackpackItem;
 import com.tiviacz.travelersbackpack.util.InventoryHelper;
-import com.tiviacz.travelersbackpack.util.Reference;
 import net.fabricmc.fabric.api.blockview.v2.RenderDataBlockEntity;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.core.BlockPos;
@@ -96,7 +96,7 @@ public class BackpackBlockEntity extends BlockEntity implements MenuProvider, Re
     public void setBackpack(ItemStack backpack, HolderLookup.Provider registryAccess) {
         if(backpack.getItem() instanceof TravelersBackpackItem) {
             if(this.wrapper == BackpackWrapper.DUMMY) {
-                this.wrapper = new BackpackWrapper(backpack.copy(), Reference.BLOCK_ENTITY_SCREEN_ID, null, getLevel());
+                this.wrapper = new BackpackWrapper(backpack.copy(), OpenContext.BLOCK_ENTITY, null, getLevel());
                 wrapper.setBackpackPos(this::getBlockPos);
                 wrapper.saveHandler = () -> {
                     this.setChanged();
@@ -366,7 +366,7 @@ public class BackpackBlockEntity extends BlockEntity implements MenuProvider, Re
     }
 
     public static ModScreenHandlerTypes.SettingsScreenData saveSettingsExtraData(BlockPos pos) {
-        return new ModScreenHandlerTypes.SettingsScreenData(true, Reference.BLOCK_ENTITY_SCREEN_ID, pos, -1);
+        return new ModScreenHandlerTypes.SettingsScreenData(true, OpenContext.BLOCK_ENTITY.getId(), pos, -1);
     }
 
     public static ModScreenHandlerTypes.BlockEntityScreenData saveExtraData(int entityId, BlockPos pos) {

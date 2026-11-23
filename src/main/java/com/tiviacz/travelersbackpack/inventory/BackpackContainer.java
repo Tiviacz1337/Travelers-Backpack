@@ -4,7 +4,6 @@ import com.tiviacz.travelersbackpack.component.ComponentUtils;
 import com.tiviacz.travelersbackpack.component.TravelersBackpackComponent;
 import com.tiviacz.travelersbackpack.init.ModScreenHandlerTypes;
 import com.tiviacz.travelersbackpack.inventory.menu.BackpackItemMenu;
-import com.tiviacz.travelersbackpack.util.Reference;
 import net.fabricmc.fabric.api.screenhandler.v1.ExtendedScreenHandlerFactory;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
@@ -18,18 +17,40 @@ import org.ladysnake.cca.api.v3.component.ComponentProvider;
 public class BackpackContainer {
     public final ItemStack stack;
     public final Player player;
+    public final OpenContext openContext;
+    /**
+     * @deprecated Use {@link #openContext} instead.
+     */
+    @Deprecated
     public final int screenID;
     public final int index;
 
-    public BackpackContainer(ItemStack stack, Player player, int screenID) {
-        this(stack, player, screenID, -1);
+    public BackpackContainer(ItemStack stack, Player player, OpenContext openContext) {
+        this(stack, player, openContext, -1);
     }
 
-    public BackpackContainer(ItemStack stack, Player player, int screenID, int index) {
+    public BackpackContainer(ItemStack stack, Player player, OpenContext openContext, int index) {
         this.stack = stack;
         this.player = player;
-        this.screenID = screenID;
+        this.openContext = openContext;
+        this.screenID = openContext.getId();
         this.index = index;
+    }
+
+    /**
+     * @deprecated Use {@link #BackpackContainer(ItemStack, Player, OpenContext)} instead.
+     */
+    @Deprecated
+    public BackpackContainer(ItemStack stack, Player player, int screenID) {
+        this(stack, player, OpenContext.fromId(screenID), -1);
+    }
+
+    /**
+     * @deprecated Use {@link #BackpackContainer(ItemStack, Player, OpenContext, int)} instead.
+     */
+    @Deprecated
+    public BackpackContainer(ItemStack stack, Player player, int screenID, int index) {
+        this(stack, player, OpenContext.fromId(screenID), index);
     }
 
     public static ModScreenHandlerTypes.ItemScreenData saveExtraData(@Nullable Player target, int screenID) {
@@ -41,7 +62,7 @@ public class BackpackContainer {
     }
 
     //Component
-    public static void openBackpack(ServerPlayer serverPlayerEntity, ItemStack stack, int screenID) {
+    public static void openBackpack(ServerPlayer serverPlayerEntity, ItemStack stack, OpenContext openContext) {
         if(!serverPlayerEntity.level().isClientSide) {
             serverPlayerEntity.openMenu(new ExtendedScreenHandlerFactory<ModScreenHandlerTypes.ItemScreenData>() {
                 @Override
@@ -51,23 +72,23 @@ public class BackpackContainer {
 
                 @Override
                 public @Nullable AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
-                    if(screenID == Reference.WEARABLE_SCREEN_ID) {
+                    if(openContext.isEquipped()) {
                         return new BackpackItemMenu(i, inventory, ComponentUtils.getBackpackWrapper(player));
                     } else {
-                        return new BackpackItemMenu(i, inventory, new BackpackWrapper(stack, screenID, player, player.level()));
+                        return new BackpackItemMenu(i, inventory, new BackpackWrapper(stack, openContext, player, player.level()));
                     }
                 }
 
                 @Override
                 public ModScreenHandlerTypes.ItemScreenData getScreenOpeningData(ServerPlayer player) {
-                    return saveExtraData(null, screenID);
+                    return saveExtraData(null, openContext.getId());
                 }
             });
         }
     }
 
     //Item
-    public static void openBackpack(ServerPlayer serverPlayerEntity, ItemStack stack, int screenID, int index) {
+    public static void openBackpack(ServerPlayer serverPlayerEntity, ItemStack stack, OpenContext openContext, int index) {
         if(!serverPlayerEntity.level().isClientSide) {
             serverPlayerEntity.openMenu(new ExtendedScreenHandlerFactory<ModScreenHandlerTypes.ItemScreenData>() {
                 @Override
@@ -82,22 +103,22 @@ public class BackpackContainer {
 
                 @Override
                 public @Nullable AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
-                    if(screenID == Reference.WEARABLE_SCREEN_ID) {
+                    if(openContext.isEquipped()) {
                         return new BackpackItemMenu(i, inventory, ComponentUtils.getBackpackWrapper(player));
                     } else {
-                        return new BackpackItemMenu(i, inventory, new BackpackWrapper(stack, screenID, player, player.level(), index));
+                        return new BackpackItemMenu(i, inventory, new BackpackWrapper(stack, openContext, player, player.level(), index));
                     }
                 }
 
                 @Override
                 public ModScreenHandlerTypes.ItemScreenData getScreenOpeningData(ServerPlayer player) {
-                    return saveExtraData(index, screenID);
+                    return saveExtraData(index, openContext.getId());
                 }
             });
         }
     }
 
-    public static void openAnotherPlayerBackpack(ServerPlayer opener, ServerPlayer targetPlayer, ItemStack stack, int screenID) {
+    public static void openAnotherPlayerBackpack(ServerPlayer opener, ServerPlayer targetPlayer, ItemStack stack, OpenContext openContext) {
         if(!opener.level().isClientSide) {
             synchroniseToOpener(opener, targetPlayer);
             opener.openMenu(new ExtendedScreenHandlerFactory<ModScreenHandlerTypes.ItemScreenData>() {
@@ -108,19 +129,43 @@ public class BackpackContainer {
 
                 @Override
                 public @Nullable AbstractContainerMenu createMenu(int i, Inventory inventory, Player player) {
-                    if(screenID == Reference.WEARABLE_SCREEN_ID) {
+                    if(openContext.isEquipped()) {
                         return new BackpackItemMenu(i, inventory, ComponentUtils.getBackpackWrapper(targetPlayer));
                     } else {
-                        return new BackpackItemMenu(i, inventory, new BackpackWrapper(stack, screenID, player, player.level()));
+                        return new BackpackItemMenu(i, inventory, new BackpackWrapper(stack, openContext, player, player.level()));
                     }
                 }
 
                 @Override
                 public ModScreenHandlerTypes.ItemScreenData getScreenOpeningData(ServerPlayer player) {
-                    return saveExtraData(targetPlayer, screenID);
+                    return saveExtraData(targetPlayer, openContext.getId());
                 }
             });
         }
+    }
+
+    /**
+     * @deprecated Use {@link #openBackpack(ServerPlayer, ItemStack, OpenContext)} instead.
+     */
+    @Deprecated
+    public static void openBackpack(ServerPlayer serverPlayerEntity, ItemStack stack, int screenID) {
+        openBackpack(serverPlayerEntity, stack, OpenContext.fromId(screenID));
+    }
+
+    /**
+     * @deprecated Use {@link #openBackpack(ServerPlayer, ItemStack, OpenContext, int)} instead.
+     */
+    @Deprecated
+    public static void openBackpack(ServerPlayer serverPlayerEntity, ItemStack stack, int screenID, int index) {
+        openBackpack(serverPlayerEntity, stack, OpenContext.fromId(screenID), index);
+    }
+
+    /**
+     * @deprecated Use {@link #openAnotherPlayerBackpack(ServerPlayer, ServerPlayer, ItemStack, OpenContext)} instead.
+     */
+    @Deprecated
+    public static void openAnotherPlayerBackpack(ServerPlayer opener, ServerPlayer targetPlayer, ItemStack stack, int screenID) {
+        openAnotherPlayerBackpack(opener, targetPlayer, stack, OpenContext.fromId(screenID));
     }
 
     public static void synchroniseToOpener(ServerPlayer opener, ServerPlayer target) {

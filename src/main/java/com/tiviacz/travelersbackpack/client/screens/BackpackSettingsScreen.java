@@ -9,7 +9,6 @@ import com.tiviacz.travelersbackpack.handlers.KeybindHandler;
 import com.tiviacz.travelersbackpack.init.ModDataComponents;
 import com.tiviacz.travelersbackpack.inventory.menu.BackpackSettingsMenu;
 import com.tiviacz.travelersbackpack.inventory.upgrades.Point;
-import com.tiviacz.travelersbackpack.util.Reference;
 import com.tiviacz.travelersbackpack.util.Supporters;
 import net.fabricmc.api.EnvType;
 import net.fabricmc.api.Environment;
@@ -144,7 +143,7 @@ public class BackpackSettingsScreen extends AbstractBackpackScreen<BackpackSetti
         this.memoryWidget = new MemoryWidget(this, new Point(this.leftPos + this.imageWidth - 3, this.topPos + 4 + 24 + 1 + 24 + 1), false);
         addRenderableWidget(this.memoryWidget);
 
-        if(getWrapper().getScreenID() == Reference.WEARABLE_SCREEN_ID) {
+        if(getWrapper().getOpenContext().isEquipped()) {
             this.visibilityWidget = new VisibilityWidget(this, new Point(this.leftPos + this.imageWidth - 3, this.topPos + 4 + 24 + 1 + 24 + 1 + 24 + 1));
             addRenderableWidget(this.visibilityWidget);
 

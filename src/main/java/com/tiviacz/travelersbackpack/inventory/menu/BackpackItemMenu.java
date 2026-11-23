@@ -3,9 +3,9 @@ package com.tiviacz.travelersbackpack.inventory.menu;
 import com.tiviacz.travelersbackpack.component.ComponentUtils;
 import com.tiviacz.travelersbackpack.init.ModScreenHandlerTypes;
 import com.tiviacz.travelersbackpack.inventory.BackpackWrapper;
+import com.tiviacz.travelersbackpack.inventory.OpenContext;
 import com.tiviacz.travelersbackpack.inventory.menu.slot.DisabledSlot;
 import com.tiviacz.travelersbackpack.item.TravelersBackpackItem;
-import com.tiviacz.travelersbackpack.util.Reference;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
@@ -29,10 +29,10 @@ public class BackpackItemMenu extends BackpackBaseMenu {
         Objects.requireNonNull(inventory, "playerInventory cannot be null");
         Objects.requireNonNull(data, "data cannot be null");
 
-        int screenID = data.screenID();
+        OpenContext openContext = OpenContext.fromId(data.screenID());
         int entityId = data.entityID();
 
-        if(screenID == Reference.WEARABLE_SCREEN_ID) {
+        if(openContext.isEquipped()) {
             if(entityId != -1) {
                 BackpackWrapper targetWrapper = ComponentUtils.getBackpackWrapper((Player)inventory.player.level().getEntity(entityId));
                 targetWrapper.addUser(inventory.player);
@@ -41,13 +41,13 @@ public class BackpackItemMenu extends BackpackBaseMenu {
             return ComponentUtils.getBackpackWrapper(inventory.player);
         } else {
             ItemStack backpackStack = entityId == -1 ? inventory.player.getItemInHand(InteractionHand.MAIN_HAND) : inventory.items.get(entityId);
-            return new BackpackWrapper(backpackStack, screenID, inventory.player, inventory.player.level(), entityId);
+            return new BackpackWrapper(backpackStack, openContext, inventory.player, inventory.player.level(), entityId);
         }
     }
 
     @Override
     public void clicked(int slotId, int dragType, ClickType clickType, Player player) {
-        if(getWrapper().getScreenID() == Reference.ITEM_SCREEN_ID && clickType == ClickType.SWAP) {
+        if(getWrapper().getOpenContext().isItem() && clickType == ClickType.SWAP) {
             ItemStack stack = player.getInventory().getItem(dragType);
             ItemStack currentItem = player.getInventory().getSelected();
 
@@ -77,7 +77,7 @@ public class BackpackItemMenu extends BackpackBaseMenu {
         }
 
         for(int x = 0; x < 9; x++) {
-            if(x == currentItemIndex && wrapper.getScreenID() == Reference.ITEM_SCREEN_ID) {
+            if(x == currentItemIndex && wrapper.getOpenContext().isItem()) {
                 this.addSlot(new DisabledSlot(inventory, x, modifiedOffset + 8 + x * 18, this.wrapper.getRows() * 18 + 7 + 83));
                 this.disabledSlotIndex = this.slots.size() - 1;
             } else {
@@ -97,7 +97,7 @@ public class BackpackItemMenu extends BackpackBaseMenu {
         if(getWrapper().getBackpackOwner() != null) {
             return getWrapper().getBackpackOwner().isAlive() && ComponentUtils.isWearingBackpack(getWrapper().getBackpackOwner());
         }
-        if(getWrapper().getScreenID() == Reference.ITEM_SCREEN_ID) {
+        if(getWrapper().getOpenContext().isItem()) {
             ItemStack backpackStack = getWrapper().getBackpackSlotIndex() == -1 ? player.getItemInHand(InteractionHand.MAIN_HAND) : inventory.items.get(getWrapper().getBackpackSlotIndex());
             return backpackStack.getItem() instanceof TravelersBackpackItem;
         }
