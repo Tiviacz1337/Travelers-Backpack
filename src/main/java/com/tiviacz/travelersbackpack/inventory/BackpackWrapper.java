@@ -13,6 +13,7 @@ import com.tiviacz.travelersbackpack.init.ModDataHelper;
 import com.tiviacz.travelersbackpack.init.ModItems;
 import com.tiviacz.travelersbackpack.inventory.handler.ItemStackHandler;
 import com.tiviacz.travelersbackpack.inventory.handler.StorageAccessWrapper;
+import com.tiviacz.travelersbackpack.inventory.menu.AbstractBackpackMenu;
 import com.tiviacz.travelersbackpack.inventory.menu.BackpackBaseMenu;
 import com.tiviacz.travelersbackpack.inventory.menu.BackpackItemMenu;
 import com.tiviacz.travelersbackpack.inventory.menu.slot.BackpackSlotItemHandler;
@@ -49,25 +50,30 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 public class BackpackWrapper {
     public static final BackpackWrapper DUMMY = new BackpackWrapper(ModItems.STANDARD_TRAVELERS_BACKPACK.getDefaultInstance(), Reference.BLOCK_ENTITY_SCREEN_ID, null, null);
 
     protected ItemStack stack;
-    public final ItemStackHandler inventory;
-    public final ItemStackHandler upgrades;
-    public final ItemStackHandler tools;
+    private ItemStackHandler inventory = new ItemStackHandler(0);
+    private ItemStackHandler upgrades = new ItemStackHandler(0);
+    private ItemStackHandler tools = new ItemStackHandler(0);
 
-    public ItemStackHandler upgradesTracker;
+    public ItemStackHandler upgradesTracker = new ItemStackHandler(0);
 
-    private final UpgradeManager upgradeManager;
-    private Player owner;
-    public ArrayList<Player> playersUsing = new ArrayList<>();
-    protected Level level;
+    private UpgradeManager upgradeManager = new UpgradeManager();
+    private final ArrayList<Player> playersUsing = new ArrayList<>();
     private final int screenID;
     private long tanksCapacity = 0;
     public int index = -1;
+
+    @Nullable
+    private UUID owner = null;
+    private Supplier<Level> levelSupplier = () -> null;
+    private Supplier<BlockPos> backpackPosSupplier = () -> null;
 
     //Storage, Upgrades, Tools
     //0 - off, 1 - on
@@ -77,6 +83,9 @@ public class BackpackWrapper {
     };
     public Runnable abilityHandler = () -> {
     };
+
+    //Depreciated, use getBackpackPos()
+    @Deprecated
     public BlockPos backpackPos;
 
     public static final int STORAGE_ID = 0;
@@ -94,25 +103,35 @@ public class BackpackWrapper {
 
     public BackpackWrapper(ItemStack stack, int screenID, @Nullable Player player, @Nullable Level level, int[] dataLoad) {
         if(player != null) {
-            this.playersUsing.add(player);
+            addUser(player);
+            setLevel(player::level);
+            setBackpackPos(player::blockPosition);
+        } else {
+            setLevel(() -> level);
         }
-        if(screenID == Reference.WEARABLE_SCREEN_ID) {
+        if(screenID == Reference.WEARABLE_SCREEN_ID && player != null) {
             this.setBackpackOwner(player);
         }
-
-        this.stack = stack;
 
         initializeSleepingBag(stack);
         if(!isSizeInitialized(stack)) {
             initializeSize(stack);
         }
-        int storageSlots = NbtHelper.get(stack, ModDataHelper.STORAGE_SLOTS);
-        int upgradeSlots = NbtHelper.get(stack, ModDataHelper.UPGRADE_SLOTS);
-        int toolSlots = NbtHelper.get(stack, ModDataHelper.TOOL_SLOTS);
 
+        this.stack = stack;
         this.screenID = screenID;
-        this.level = level;
         this.dataLoad = dataLoad;
+
+        if(getLevel() == null && screenID == Reference.BLOCK_ENTITY_SCREEN_ID) {
+            return;
+        }
+        this.loadBackpackData();
+    }
+
+    public void loadBackpackData() {
+        int storageSlots = NbtHelper.getOrDefault(this.stack, ModDataHelper.STORAGE_SLOTS, Tiers.LEATHER.getStorageSlots());
+        int upgradeSlots = NbtHelper.getOrDefault(this.stack, ModDataHelper.UPGRADE_SLOTS, Tiers.LEATHER.getUpgradeSlots());
+        int toolSlots = NbtHelper.getOrDefault(this.stack, ModDataHelper.TOOL_SLOTS, Tiers.LEATHER.getToolSlots());
 
         this.inventory = createHandler(storageSlots, STORAGE_ID);
         this.upgrades = createUpgradeHandler(upgradeSlots, UPGRADES_ID);
@@ -123,17 +142,17 @@ public class BackpackWrapper {
         this.setBackpackTankCapacity();
 
         this.upgradeManager = new UpgradeManager(this);
-        if(!NbtHelper.has(stack, ModDataHelper.RENDER_INFO)) {
+        if(!NbtHelper.has(this.stack, ModDataHelper.RENDER_INFO)) {
             this.setRenderInfo(RenderInfo.EMPTY.compoundTag());
         }
 
-        if(NbtHelper.has(stack, ModDataHelper.STARTER_UPGRADES)) {
-            List<ItemStack> upgrades = NbtHelper.get(stack, ModDataHelper.STARTER_UPGRADES);
+        if(NbtHelper.has(this.stack, ModDataHelper.STARTER_UPGRADES)) {
+            List<ItemStack> upgrades = NbtHelper.get(this.stack, ModDataHelper.STARTER_UPGRADES);
             upgrades.forEach(this::setStarterUpgrade);
-            NbtHelper.remove(stack, ModDataHelper.STARTER_UPGRADES);
+            NbtHelper.remove(this.stack, ModDataHelper.STARTER_UPGRADES);
         }
 
-        this.converter(stack, storageSlots, toolSlots);
+        this.converter(this.stack, storageSlots, toolSlots);
     }
 
     //Create wrapper from the Backpack Stack
@@ -161,13 +180,17 @@ public class BackpackWrapper {
         return this.index;
     }
 
-    public void setBackpackOwner(Player player) {
-        this.owner = player;
+    public void setBackpackOwner(@Nullable Player player) {
+        this.owner = player == null ? null : player.getUUID();
     }
 
     @Nullable
     public Player getBackpackOwner() {
-        return this.owner;
+        Level level = getLevel();
+        if(level == null || this.owner == null) {
+            return null;
+        }
+        return level.getPlayerByUUID(this.owner);
     }
 
     public ArrayList<Player> getPlayersUsing() {
@@ -180,12 +203,23 @@ public class BackpackWrapper {
         }
     }
 
-    public void setLevel(Level level) {
-        this.level = level;
+    public void invalidateUser(Player player) {
+        if(!(player.containerMenu instanceof AbstractBackpackMenu)) {
+            this.playersUsing.remove(player);
+        }
     }
 
+    public void invalidateUserDirect(Player player) {
+        this.playersUsing.remove(player);
+    }
+
+    public void setLevel(Supplier<Level> levelSupplier) {
+        this.levelSupplier = levelSupplier;
+    }
+
+    @Nullable
     public Level getLevel() {
-        return this.level;
+        return this.levelSupplier.get();
     }
 
     public void loadHandler(String dataKey, int defaultSize, ItemStackHandler... handlers) {
@@ -255,10 +289,10 @@ public class BackpackWrapper {
     }
 
     public void setStarterUpgrade(ItemStack upgrade) {
-        if(this.level == null) {
+        if(this.getLevel() == null) {
             return;
         }
-        if(upgrade.getItem().isEnabled(this.level.enabledFeatures())) {
+        if(upgrade.getItem().isEnabled(this.getLevel().enabledFeatures())) {
             for(int i = 0; i < this.upgrades.getSlots(); i++) {
                 if(this.upgrades.getStackInSlot(i).isEmpty()) {
                     this.upgrades.setStackInSlot(i, upgrade);
@@ -372,12 +406,14 @@ public class BackpackWrapper {
         return this.tanksCapacity;
     }
 
-    public void setBackpackPos(BlockPos pos) {
-        this.backpackPos = pos;
+    public void setBackpackPos(Supplier<BlockPos> pos) {
+        this.backpackPosSupplier = pos;
+        this.backpackPos = pos.get();
     }
 
+    @Nullable
     public BlockPos getBackpackPos() {
-        return this.backpackPos;
+        return this.backpackPosSupplier.get();
     }
 
     public void setBackpackTankCapacity() {
@@ -597,7 +633,7 @@ public class BackpackWrapper {
     }
 
     public void updateMinimalTickInterval(ItemStack newStack) {
-        if(level != null && level.isClientSide) return;
+        if(this.getLevel() != null && this.getLevel().isClientSide) return;
 
         boolean applyLowestTickInterval = false;
         if(newStack.getItem() instanceof UpgradeItem upgradeItem) {
