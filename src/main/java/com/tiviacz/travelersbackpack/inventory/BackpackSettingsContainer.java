@@ -62,7 +62,7 @@ public class BackpackSettingsContainer {
                     if(openContext.isEquipped()) {
                         return new BackpackSettingsMenu(i, inventory, ComponentUtils.getBackpackWrapper(player));
                     } else {
-                        return new BackpackSettingsMenu(i, inventory, new BackpackWrapper(stack, openContext, player, player.level(), index));
+                        return new BackpackSettingsMenu(i, inventory, new BackpackWrapper(stack, openContext, player, index));
                     }
                 }
 

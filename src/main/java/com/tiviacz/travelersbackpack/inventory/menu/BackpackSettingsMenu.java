@@ -164,7 +164,7 @@ public class BackpackSettingsMenu extends AbstractBackpackMenu {
         if(openContext.isEquipped()) {
             return ComponentUtils.getBackpackWrapper(inventory.player);
         } else {
-            return new BackpackWrapper(backpackStack, openContext, inventory.player, inventory.player.level(), index);
+            return new BackpackWrapper(backpackStack, openContext, inventory.player, index);
         }
     }
 

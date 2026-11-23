@@ -53,7 +53,7 @@ public class TravelersBackpackComponent implements ITravelersBackpack {
         }
 
         this.backpack = stack;
-        this.backpackWrapper = new BackpackWrapper(this.backpack, OpenContext.EQUIPPED, this.player, this.player.level());
+        this.backpackWrapper = new BackpackWrapper(this.backpack, OpenContext.EQUIPPED, this.player);
         this.backpackWrapper.setBackpackOwner(this.player);
 
         //Update client

@@ -75,7 +75,7 @@ public class BackpackContainer {
                     if(openContext.isEquipped()) {
                         return new BackpackItemMenu(i, inventory, ComponentUtils.getBackpackWrapper(player));
                     } else {
-                        return new BackpackItemMenu(i, inventory, new BackpackWrapper(stack, openContext, player, player.level()));
+                        return new BackpackItemMenu(i, inventory, new BackpackWrapper(stack, openContext, player));
                     }
                 }
 
@@ -106,7 +106,7 @@ public class BackpackContainer {
                     if(openContext.isEquipped()) {
                         return new BackpackItemMenu(i, inventory, ComponentUtils.getBackpackWrapper(player));
                     } else {
-                        return new BackpackItemMenu(i, inventory, new BackpackWrapper(stack, openContext, player, player.level(), index));
+                        return new BackpackItemMenu(i, inventory, new BackpackWrapper(stack, openContext, player, index));
                     }
                 }
 
@@ -132,7 +132,7 @@ public class BackpackContainer {
                     if(openContext.isEquipped()) {
                         return new BackpackItemMenu(i, inventory, ComponentUtils.getBackpackWrapper(targetPlayer));
                     } else {
-                        return new BackpackItemMenu(i, inventory, new BackpackWrapper(stack, openContext, player, player.level()));
+                        return new BackpackItemMenu(i, inventory, new BackpackWrapper(stack, openContext, player));
                     }
                 }
 
