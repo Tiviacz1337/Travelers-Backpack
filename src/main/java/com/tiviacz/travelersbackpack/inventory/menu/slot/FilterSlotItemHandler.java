@@ -8,7 +8,7 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 
 import java.util.Optional;
 
-public class FilterSlotItemHandler extends SlotItemHandler {
+public class FilterSlotItemHandler extends SlotItemHandler implements PickAllPreventable {
     protected final UpgradeBase upgrade;
     protected final int activeSlotCount;
 
