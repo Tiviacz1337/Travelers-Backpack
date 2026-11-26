@@ -23,13 +23,34 @@ public class RenderHelper {
             return;
         }
 
+        int renderAmount = (int)Math.max(Math.min(height, amount * height / capacity), 1);
+        renderScreenTank(guiGraphics, fluid, renderAmount, x, y, z, height, width);
+    }
+
+    public static void renderSmoothScreenTank(GuiGraphics guiGraphics, FluidStack fluid, float renderHeight, int x, int y, int height, int width) {
+        if(renderHeight <= 0) {
+            return;
+        }
+        int wholeHeight = (int)Math.ceil(renderHeight);
+        guiGraphics.enableScissor(x, y, x + width, y + height);
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().translate(0.0F, wholeHeight - renderHeight, 0.0F);
+        renderScreenTank(guiGraphics, fluid, wholeHeight, x, y, 0, height, width);
+        guiGraphics.pose().popPose();
+        guiGraphics.disableScissor();
+    }
+
+    public static void renderScreenTank(GuiGraphics guiGraphics, FluidStack fluid, int renderAmount, double x, double y, double z, double height, double width) {
+        if(fluid == null || fluid.getFluid() == null || renderAmount <= 0) {
+            return;
+        }
+
         TextureAtlasSprite icon = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(IClientFluidTypeExtensions.of(fluid.getFluid().getFluidType()).getStillTexture());
 
         if(icon == null) {
             icon = Minecraft.getInstance().getTextureAtlas(InventoryMenu.BLOCK_ATLAS).apply(MissingTextureAtlasSprite.getLocation());
         }
 
-        int renderAmount = (int)Math.max(Math.min(height, amount * height / capacity), 1);
         int posY = (int)(y + height - renderAmount);
 
         int color = IClientFluidTypeExtensions.of(fluid.getFluid().getFluidType()).getTintColor(fluid);
