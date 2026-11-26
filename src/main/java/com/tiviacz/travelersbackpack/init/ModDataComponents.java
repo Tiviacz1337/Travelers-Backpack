@@ -110,6 +110,10 @@ public class ModDataComponents {
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> INDEX =
             register("index", builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.INT));
 
+    //Anvil
+    public static final DeferredHolder<DataComponentType<?>, DataComponentType<Integer>> ANVIL_DAMAGE =
+            register("anvil_damage", builder -> builder.persistent(Codec.INT).networkSynchronized(ByteBufCodecs.INT));
+
     //#TODO FOR REMOVAL
     public static final DeferredHolder<DataComponentType<?>, DataComponentType<FluidTanksOld>> FLUID_TANKS =
             register("fluid_tanks", builder -> builder.persistent(FluidTanksOld.CODEC).networkSynchronized(FluidTanksOld.STREAM_CODEC));

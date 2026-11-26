@@ -5,6 +5,7 @@ import com.tiviacz.travelersbackpack.capability.AttachmentUtils;
 import com.tiviacz.travelersbackpack.common.ServerActions;
 import com.tiviacz.travelersbackpack.inventory.BackpackContainer;
 import com.tiviacz.travelersbackpack.inventory.OpenContext;
+import com.tiviacz.travelersbackpack.inventory.upgrades.anvil.AnvilUpgrade;
 import com.tiviacz.travelersbackpack.inventory.upgrades.tanks.TankActions;
 import net.minecraft.core.BlockPos;
 import net.minecraft.nbt.CompoundTag;
@@ -44,6 +45,7 @@ public record ServerboundActionTagPacket(CompoundTag actionTag) implements Custo
     public static final int EQUIP_BACKPACK = 15;
     public static final int SET_STACK = 16;
     public static final int PICK_ITEM = 17;
+    public static final int ANVIL_NAME = 18;
 
     public static void handle(ServerboundActionTagPacket message, IPayloadContext ctx) {
         ctx.player().getServer().execute(() -> {
@@ -131,6 +133,11 @@ public record ServerboundActionTagPacket(CompoundTag actionTag) implements Custo
                     ItemStack stack = ItemStack.OPTIONAL_CODEC.parse(NbtOps.INSTANCE, actionTag.getCompound("Arg0")).getOrThrow();
                     ServerActions.pickItem(player, stack);
                 }
+                case ANVIL_NAME -> {
+                    int slot = actionTag.getInt("Arg0");
+                    String name = actionTag.getString("Arg1");
+                    AnvilUpgrade.setName(player, slot, name);
+                }
             }
         });
     }
@@ -156,6 +163,8 @@ public record ServerboundActionTagPacket(CompoundTag actionTag) implements Custo
                 tag.putDouble(argName, (double)args[i]);
             } else if(args[i] instanceof ItemStack itemstack) {
                 tag.put(argName, ItemStack.OPTIONAL_CODEC.encodeStart(NbtOps.INSTANCE, itemstack).getOrThrow());
+            } else if(args[i] instanceof String string) {
+                tag.putString(argName, string);
             }
         }
         return tag;
