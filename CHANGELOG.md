@@ -1,6 +1,7 @@
 ✨ Anvil Upgrade: works like a regular anvil and can break the same way. When destroyed, it returns a Blank Upgrade  
 ✨ Added Stonecutter upgrade  
 🐛 Fixed a bug that could get players kicked under certain conditions  
+🐛 Fixed a bug that made backpacks inaccessible after someone opened them in block form  
 🐛 Fixed a crash when loading a world if a backpack with a Tanks Upgrade is placed  
 📚 Updated hu_hu translation - Thank you Gery D.!  
 
