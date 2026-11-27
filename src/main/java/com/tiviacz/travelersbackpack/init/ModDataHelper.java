@@ -49,4 +49,7 @@ public class ModDataHelper {
 
     //Stonecutter
     public static final String INDEX = "Index";
+
+    //Anvil
+    public static final String ANVIL_DAMAGE = "AnvilDamage";
 }

@@ -14,6 +14,7 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -92,7 +93,10 @@ public class UpgradeWidgetBase<U extends UpgradeBase> extends WidgetBase<Backpac
             } else {
                 guiGraphics.blit(this.getBackgroundTexture(), pos.x(), pos.y(), tabUv.x(), tabUv.y(), width, height);
             }
-            guiGraphics.renderItem(screen.getWrapper().getUpgrades().getStackInSlot(this.dataHolderSlot), pos.x() + 4, pos.y() + 4);
+            ItemStack upgradeStack = screen.getWrapper().getUpgrades().getStackInSlot(this.dataHolderSlot);
+            guiGraphics.renderItem(upgradeStack, pos.x() + 4, pos.y() + 4);
+            //Durability bar (Anvil Upgrade)
+            guiGraphics.renderItemDecorations(screen.getFont(), upgradeStack, pos.x() + 4, pos.y() + 4);
         }
     }
 
