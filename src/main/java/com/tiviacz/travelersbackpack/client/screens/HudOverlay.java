@@ -11,10 +11,13 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.ItemStack;
+import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
 
 public class HudOverlay {
     public static final ResourceLocation OVERLAY = new ResourceLocation(TravelersBackpack.MODID, "textures/gui/overlay.png");
+    private static final AnimatedTank LEFT_TANK = new AnimatedTank();
+    private static final AnimatedTank RIGHT_TANK = new AnimatedTank();
 
     public static void renderOverlay(ItemStack stack, Minecraft mc, GuiGraphics g) {
         if(mc == null) return;
@@ -27,19 +30,17 @@ public class HudOverlay {
         int y = window.getGuiScaledHeight() - TravelersBackpackConfig.CLIENT.overlay.offsetY.get();
 
         RenderInfo info = NbtHelper.getOrDefault(stack, ModDataHelper.RENDER_INFO, RenderInfo.EMPTY);
-        if(!info.hasTanks()) return;
-
-        if(!info.getRightFluidStack().isEmpty()) {
-            FluidTank right = new FluidTank(info.getCapacity());
-            right.setFluid(info.getRightFluidStack());
-            drawGuiTank(g, right, x + 1, y, 21, 8);
+        if(!info.hasTanks()) {
+            LEFT_TANK.reset();
+            RIGHT_TANK.reset();
+            return;
         }
 
-        if(!info.getLeftFluidStack().isEmpty()) {
-            FluidTank left = new FluidTank(info.getCapacity());
-            left.setFluid(info.getLeftFluidStack());
-            drawGuiTank(g, left, x - 11, y, 21, 8);
-        }
+        FluidStack rightFluid = info.getRightFluidStack();
+        RIGHT_TANK.render(g, rightFluid, rightFluid.getAmount(), info.getCapacity(), x + 1, y, 21, 8);
+
+        FluidStack leftFluid = info.getLeftFluidStack();
+        LEFT_TANK.render(g, leftFluid, leftFluid.getAmount(), info.getCapacity(), x - 11, y, 21, 8);
 
         int tankSel = 0;
         if(player != null && player.getMainHandItem().getItem() instanceof HoseItem) {
