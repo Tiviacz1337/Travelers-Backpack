@@ -125,7 +125,7 @@ public class TravelersBackpackItem extends BlockItem {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack itemstack = player.getItemInHand(hand);
 
-        if(hand == InteractionHand.OFF_HAND || player.isCrouching()) {
+        if(hand == InteractionHand.OFF_HAND || player.isShiftKeyDown()) {
             return InteractionResultHolder.fail(itemstack);
         }
 
@@ -150,7 +150,7 @@ public class TravelersBackpackItem extends BlockItem {
 
     @Override
     public InteractionResult place(BlockPlaceContext context) {
-        if(!context.canPlace() || (context.getHand() == InteractionHand.MAIN_HAND && context.getPlayer() != null && !context.getPlayer().isCrouching())) {
+        if(!context.canPlace() || (context.getHand() == InteractionHand.MAIN_HAND && context.getPlayer() != null && !context.getPlayer().isShiftKeyDown())) {
             return InteractionResult.FAIL;
         } else {
             BlockPlaceContext blockitemusecontext = this.updatePlacementContext(context);
