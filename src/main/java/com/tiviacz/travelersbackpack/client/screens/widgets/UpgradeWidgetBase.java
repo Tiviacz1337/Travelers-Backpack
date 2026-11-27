@@ -13,6 +13,7 @@ import com.tiviacz.travelersbackpack.network.ServerboundActionTagPacket;
 import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -89,10 +90,15 @@ public class UpgradeWidgetBase<U extends UpgradeBase> extends WidgetBase<Backpac
                     }
                 }
             } else {
-                guiGraphics.blit(BackpackScreen.TABS, pos.x(), pos.y(), tabUv.x(), tabUv.y(), width, height);
+                guiGraphics.blit(this.getBackgroundTexture(), pos.x(), pos.y(), tabUv.x(), tabUv.y(), width, height);
             }
             guiGraphics.renderItem(screen.getWrapper().getUpgrades().getStackInSlot(this.dataHolderSlot), pos.x() + 4, pos.y() + 4);
         }
+    }
+
+    //Override in upgrade widget class
+    public ResourceLocation getBackgroundTexture() {
+        return BackpackScreen.TABS;
     }
 
     @Override

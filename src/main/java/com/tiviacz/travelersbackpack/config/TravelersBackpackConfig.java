@@ -51,6 +51,7 @@ public class TravelersBackpackConfig {
             public final ForgeConfigSpec.BooleanValue enableSleepingBag;
             public final ForgeConfigSpec.BooleanValue enableTanksUpgrade;
             public final ForgeConfigSpec.BooleanValue enableCraftingUpgrade;
+            public final ForgeConfigSpec.BooleanValue enableStonecutterUpgrade;
             public final ForgeConfigSpec.BooleanValue enableFurnaceUpgrade;
             public final ForgeConfigSpec.BooleanValue enableSmokerUpgrade;
             public final ForgeConfigSpec.BooleanValue enableBlastFurnaceUpgrade;
@@ -72,6 +73,9 @@ public class TravelersBackpackConfig {
 
                 enableCraftingUpgrade = builder
                         .define("enableCraftingUpgrade", true);
+
+                enableStonecutterUpgrade = builder
+                        .define("enableStonecutterUpgrade", true);
 
                 enableFurnaceUpgrade = builder
                         .define("enableFurnaceUpgrade", true);

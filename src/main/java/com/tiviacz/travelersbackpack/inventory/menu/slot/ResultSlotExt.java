@@ -14,7 +14,7 @@ import net.minecraftforge.event.ForgeEventFactory;
 
 import java.util.Collections;
 
-public class ResultSlotExt extends ResultSlot {
+public class ResultSlotExt extends ResultSlot implements PickAllPreventable {
     protected final ResultContainer inv;
     protected final BackpackWrapper wrapper;
 

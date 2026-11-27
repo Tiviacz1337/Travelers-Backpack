@@ -378,14 +378,25 @@ public class BackpackScreen extends AbstractBackpackScreen<BackpackBaseMenu> imp
     }
 
     @Override
+    public boolean mouseReleased(double mouseX, double mouseY, int button) {
+        Optional<GuiEventListener> child = getChildAt(mouseX, mouseY);
+        if(child.isPresent()) {
+            if(child.get() instanceof UpgradeWidgetBase<?> upgradeWidgetBase) {
+                if(upgradeWidgetBase.isTabOpened() && child.get().mouseReleased(mouseX, mouseY, button)) {
+                    return true;
+                }
+            }
+        }
+        return super.mouseReleased(mouseX, mouseY, button);
+    }
+
+    @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollY) {
         if(getChildAt(mouseX, mouseY).isPresent()) {
             GuiEventListener child = getChildAt(mouseX, mouseY).get();
-            if(child instanceof FilterUpgradeWidgetBase<?, ?> widget) {
-                if(widget.getUpgrade().isTagSelector()) {
-                    if(widget.mouseScrolled(mouseX, mouseY, scrollY)) {
-                        return true;
-                    }
+            if(child instanceof UpgradeWidgetBase<?> upgradeWidgetBase) {
+                if(upgradeWidgetBase.isTabOpened() && child.mouseScrolled(mouseX, mouseY, scrollY)) {
+                    return true;
                 }
             }
         }

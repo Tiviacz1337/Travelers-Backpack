@@ -27,6 +27,7 @@ public abstract class AbstractBackpackScreen<T extends AbstractBackpackMenu> ext
     public static final ResourceLocation TANKS = new ResourceLocation(TravelersBackpack.MODID, "textures/gui/tanks.png");
     public static final ResourceLocation ICONS = new ResourceLocation(TravelersBackpack.MODID, "textures/gui/icons.png");
     public static final ResourceLocation TABS = new ResourceLocation(TravelersBackpack.MODID, "textures/gui/tabs.png");
+    public static final ResourceLocation TABS_2 = new ResourceLocation(TravelersBackpack.MODID, "textures/gui/tabs_2.png");
     public static final int TOP_BAR_OFFSET = 17;
     protected int slotCount;
     protected boolean wider = false;
