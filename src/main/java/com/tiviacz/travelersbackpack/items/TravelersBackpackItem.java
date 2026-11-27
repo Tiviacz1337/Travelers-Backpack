@@ -113,7 +113,7 @@ public class TravelersBackpackItem extends BlockItem {
     public TravelersBackpackItem(Properties properties, Block block) {
         super(block, properties.stacksTo(1));
 
-        this.texture = ResourceLocation.fromNamespaceAndPath(TravelersBackpack.MODID, "");
+        this.texture = new ResourceLocation(TravelersBackpack.MODID, "");
     }
 
     @Deprecated(forRemoval = true)
