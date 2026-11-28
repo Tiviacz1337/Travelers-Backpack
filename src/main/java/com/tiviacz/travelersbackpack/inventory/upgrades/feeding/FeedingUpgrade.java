@@ -149,7 +149,8 @@ public class FeedingUpgrade extends FilterUpgradeBase<FeedingUpgrade, FeedingFil
 
     private boolean tryFeedingFoodFromStorage(Level level, int hungerLevel, Player player) {
         IItemHandlerModifiable storage = getUpgradeManager().getWrapper().getStorageForInputOutput(true);
-        return InventoryHelper.iterate(storage, (slot, stack) -> tryFeedingStack(level, hungerLevel, player, slot, stack, storage));
+        //Iterate through normal storage to access unsortable slots too
+        return InventoryHelper.iterate(getUpgradeManager().getWrapper().getStorage(), (slot, stack) -> tryFeedingStack(level, hungerLevel, player, slot, stack, storage));
     }
 
     private boolean tryFeedingStack(Level level, int hungerLevel, Player player, Integer slot, ItemStack stack, IItemHandlerModifiable backpackStorage) {

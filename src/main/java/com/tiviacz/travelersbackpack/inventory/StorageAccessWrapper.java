@@ -38,7 +38,8 @@ public class StorageAccessWrapper implements IItemHandlerModifiable {
 
     @Override
     public @NotNull ItemStack getStackInSlot(int slot) {
-        return parent.getStackInSlot(slot);
+        //Don't show unsortable slots contents because they can't be extracted anyway
+        return wrapper.getUnsortableSlots().contains(slot) ? ItemStack.EMPTY : parent.getStackInSlot(slot);
     }
 
     @Override
