@@ -177,7 +177,7 @@ public class NeoForgeClientEventHandler {
         Player player = Minecraft.getInstance().player;
         if(player == null) return;
 
-        if(!TravelersBackpackConfig.SERVER.backpackSettings.allowOpeningFromSlot.get()) {
+        if(!TravelersBackpackConfig.serverSpec.isLoaded() || !TravelersBackpackConfig.SERVER.backpackSettings.allowOpeningFromSlot.get()) {
             return;
         }
         if(event.getScreen() instanceof AbstractContainerScreen<?> screen && event.getScreen().getMinecraft().player != null) {
@@ -210,6 +210,7 @@ public class NeoForgeClientEventHandler {
             }
             while(ModClientEventHandler.SWAP_TOOL.consumeClick()) {
                 if(mc.screen == null && !mc.options.hideGui && mc.gameMode.getPlayerMode() != GameType.SPECTATOR) {
+                    if(!TravelersBackpackConfig.serverSpec.isLoaded()) return;
                     if(!TravelersBackpackConfig.SERVER.backpackSettings.allowToolSwapping.get() && mc.player.getItemInHand(InteractionHand.MAIN_HAND).getItem() != ModItems.HOSE.get()) {
                         return;
                     }
