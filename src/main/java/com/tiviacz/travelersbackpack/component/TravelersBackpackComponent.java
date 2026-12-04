@@ -10,7 +10,6 @@ import net.minecraft.core.HolderLookup;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.RegistryFriendlyByteBuf;
-import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
@@ -189,7 +188,7 @@ public class TravelersBackpackComponent implements ITravelersBackpack {
      */
     public void writeComponentPacket(RegistryFriendlyByteBuf buf, ServerPlayer recipient, DataComponentMap map) {
         buf.writeInt(1);
-        ByteBufCodecs.fromCodecWithRegistries(DataComponentMap.CODEC).encode(buf, map);
+        ItemStackUtils.DATA_COMPONENT_MAP_STREAM_CODEC.encode(buf, map);
     }
 
     public void writeSyncPacket(ItemStack backpack, RegistryFriendlyByteBuf buf, ServerPlayer recipient, boolean removeData) {
@@ -223,7 +222,7 @@ public class TravelersBackpackComponent implements ITravelersBackpack {
             }
 
         } else {
-            DataComponentMap map = ByteBufCodecs.fromCodecWithRegistries(DataComponentMap.CODEC).decode(buf);
+            DataComponentMap map = ItemStackUtils.DATA_COMPONENT_MAP_STREAM_CODEC.decode(buf);
             if(map != null) {
                 applyComponents(map);
             }
