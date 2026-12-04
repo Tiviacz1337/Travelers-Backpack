@@ -19,21 +19,17 @@ import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.AvatarRenderState;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.world.item.ItemStack;
 
 @Environment(EnvType.CLIENT)
 public class BackpackLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
     private static final BackpackModel BACKPACK_MODEL = new BackpackModel();
 
-    //RenderStates
     private final StackModelPart tools;
-    private final ItemStackRenderState backpackRenderState;
 
     public BackpackLayer(RenderLayerParent<AvatarRenderState, PlayerModel> renderer) {
         super(renderer);
         this.tools = new StackModelPart();
-        this.backpackRenderState = new ItemStackRenderState();
     }
 
     @Override
@@ -43,11 +39,11 @@ public class BackpackLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         ItemStack backpack = ((HumanoidRenderStateBackpackInject)state).getBackpackStack();
 
         if(backpack != null && backpack.getItem() instanceof TravelersBackpackItem) {
-            renderBackpackLayer(getParentModel(), poseStack, sumbitNodeCollector, packedLightIn, state, this.backpackRenderState, this.tools, backpack);
+            renderBackpackLayer(getParentModel(), poseStack, sumbitNodeCollector, packedLightIn, state, this.tools, backpack);
         }
     }
 
-    public static void renderBackpackLayer(HumanoidModel humanoidModel, PoseStack poseStack, SubmitNodeCollector collector, int packedLightIn, HumanoidRenderState state, ItemStackRenderState backpackRenderState, StackModelPart tools, ItemStack stack) {
+    public static void renderBackpackLayer(HumanoidModel humanoidModel, PoseStack poseStack, SubmitNodeCollector collector, int packedLightIn, HumanoidRenderState state, StackModelPart tools, ItemStack stack) {
         if(!stack.getOrDefault(ModDataComponents.IS_VISIBLE, true))
             return;
 
@@ -55,7 +51,7 @@ public class BackpackLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
 
         poseStack.pushPose();
         alignModel(poseStack, humanoidModel, BACKPACK_MODEL, state);
-        BACKPACK_MODEL.render(poseStack, packedLightIn, collector, backpackRenderState, tools, stack);
+        BACKPACK_MODEL.render(poseStack, packedLightIn, collector, tools, stack);
 
         String name = ((HumanoidRenderStateBackpackInject)state).getName();
         if(name != null && Supporters.SUPPORTERS.contains(name)) {

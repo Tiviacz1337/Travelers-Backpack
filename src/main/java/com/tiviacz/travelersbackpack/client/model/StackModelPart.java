@@ -17,13 +17,9 @@ import java.util.List;
 
 public class StackModelPart extends BackpackModelPart {
     private final ItemModelResolver resolver;
-    private final ItemStackRenderState upper;
-    private final ItemStackRenderState lower;
 
     public StackModelPart() {
         this.resolver = Minecraft.getInstance().getItemModelResolver();
-        this.upper = new ItemStackRenderState();
-        this.lower = new ItemStackRenderState();
     }
 
     public List<ItemStack> prepare(ItemStack stack) {
@@ -63,6 +59,7 @@ public class StackModelPart extends BackpackModelPart {
             poseStack.mulPose(Axis.XP.rotationDegrees(180F));
             poseStack.scale(0.50F, 0.50F, 0.50F);
 
+            ItemStackRenderState upper = new ItemStackRenderState();
             resolver.updateForTopItem(upper, toolUpper, getDisplayContext(toolUpper), null, null, 0);
             upper.submit(poseStack, collector, pPackedLight, pPackedOverlay, 0);
 
@@ -79,6 +76,7 @@ public class StackModelPart extends BackpackModelPart {
             poseStack.mulPose(Axis.ZP.rotationDegrees(45F));
             poseStack.scale(0.50F, 0.50F, 0.50F);
 
+            ItemStackRenderState lower = new ItemStackRenderState();
             resolver.updateForTopItem(lower, toolLower, getDisplayContext(toolLower), null, null, 0);
             lower.submit(poseStack, collector, pPackedLight, pPackedOverlay, 0);
 

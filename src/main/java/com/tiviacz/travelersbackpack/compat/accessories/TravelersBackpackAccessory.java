@@ -38,10 +38,9 @@ package com.tiviacz.travelersbackpack.compat.accessories;
         public <S extends LivingEntityRenderState> void render(AccessoryRenderState accessoryState, S entityState, EntityModel<S> model, PoseStack matrices, SubmitNodeCollector collector) {
             var stack = accessoryState.getStateData(AccessoriesRenderStateKeys.ITEM_STACK);
             var light = accessoryState.getStateData(AccessoriesRenderStateKeys.LIGHT);
-            ItemStackRenderState backpackRenderState = new ItemStackRenderState();
             StackModelPart tools = new StackModelPart();
             if(stack.getItem() instanceof TravelersBackpackItem && model instanceof PlayerModel playerModel && entityState instanceof AvatarRenderState playerRenderState) {
-                BackpackLayer.renderBackpackLayer(playerModel, matrices, collector, light, playerRenderState, backpackRenderState, tools, stack);
+                BackpackLayer.renderBackpackLayer(playerModel, matrices, collector, light, playerRenderState, tools, stack);
             }
         }
 
