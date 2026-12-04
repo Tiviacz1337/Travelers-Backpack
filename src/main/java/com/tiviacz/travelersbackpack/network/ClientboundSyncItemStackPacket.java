@@ -1,6 +1,7 @@
 package com.tiviacz.travelersbackpack.network;
 
 import com.tiviacz.travelersbackpack.TravelersBackpack;
+import com.tiviacz.travelersbackpack.util.ItemStackUtils;
 import com.tiviacz.travelersbackpack.inventory.menu.BackpackBaseMenu;
 import com.tiviacz.travelersbackpack.inventory.menu.BackpackItemMenu;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
@@ -24,7 +25,7 @@ public record ClientboundSyncItemStackPacket(int entityId, int slot, Holder<Item
             ByteBufCodecs.INT, ClientboundSyncItemStackPacket::entityId,
             ByteBufCodecs.INT, ClientboundSyncItemStackPacket::slot,
             ByteBufCodecs.fromCodec(Item.CODEC), ClientboundSyncItemStackPacket::itemInstance,
-            ByteBufCodecs.fromCodecWithRegistries(DataComponentMap.CODEC), ClientboundSyncItemStackPacket::map,
+            ItemStackUtils.DATA_COMPONENT_MAP_STREAM_CODEC, ClientboundSyncItemStackPacket::map,
             ClientboundSyncItemStackPacket::new
     );
 
