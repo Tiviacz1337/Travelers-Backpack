@@ -7,6 +7,10 @@ import com.tiviacz.travelersbackpack.item.HoseItem;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.component.TypedDataComponent;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.ByteBufCodecs;
+import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
@@ -14,6 +18,12 @@ import java.util.List;
 import java.util.Objects;
 
 public class ItemStackUtils {
+    public static final StreamCodec<RegistryFriendlyByteBuf, DataComponentMap> DATA_COMPONENT_MAP_STREAM_CODEC = TypedDataComponent.STREAM_CODEC.apply(ByteBufCodecs.list()).map(list -> {
+        DataComponentMap.Builder mapBuilder = DataComponentMap.builder();
+        list.forEach(component -> mapBuilder.set((DataComponentType<Object>)component.type(), component.value()));
+        return mapBuilder.build();
+    }, map -> map.stream().toList());
+
     public static boolean isSameItemSameTags(ItemStack stack1, ItemStack stack2) {
         //Hose patch
         if(stack1.getItem() instanceof HoseItem && stack1.is(stack2.getItem())) return true;

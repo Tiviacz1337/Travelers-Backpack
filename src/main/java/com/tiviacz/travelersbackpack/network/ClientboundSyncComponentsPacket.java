@@ -1,6 +1,7 @@
 package com.tiviacz.travelersbackpack.network;
 
 import com.tiviacz.travelersbackpack.TravelersBackpack;
+import com.tiviacz.travelersbackpack.util.ItemStackUtils;
 import com.tiviacz.travelersbackpack.attachment.AttachmentUtils;
 import net.minecraft.client.Minecraft;
 import net.minecraft.core.component.DataComponentMap;
@@ -18,7 +19,7 @@ public record ClientboundSyncComponentsPacket(int entityID, DataComponentMap map
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ClientboundSyncComponentsPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.INT, ClientboundSyncComponentsPacket::entityID,
-            ByteBufCodecs.fromCodecWithRegistries(DataComponentMap.CODEC), ClientboundSyncComponentsPacket::map,
+            ItemStackUtils.DATA_COMPONENT_MAP_STREAM_CODEC, ClientboundSyncComponentsPacket::map,
             ClientboundSyncComponentsPacket::new
     );
 
