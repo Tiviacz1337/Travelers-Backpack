@@ -19,7 +19,7 @@ public class BackpackModel extends BackpackModelPart {
         this.resolver = Minecraft.getInstance().getItemModelResolver();
     }
 
-    public void render(PoseStack poseStack, int packedLightIn, SubmitNodeCollector collector, ItemStackRenderState backpackRenderState, StackModelPart tools, ItemStack stack) {
+    public void render(PoseStack poseStack, int packedLightIn, SubmitNodeCollector collector, StackModelPart tools, ItemStack stack) {
         poseStack.pushPose();
         translateAndRotate(poseStack);
 
@@ -30,6 +30,7 @@ public class BackpackModel extends BackpackModelPart {
         poseStack.translate(0, -0.145, 0.35);
 
         if(!stack.isEmpty()) {
+            ItemStackRenderState backpackRenderState = new ItemStackRenderState();
             resolver.updateForTopItem(backpackRenderState, stack, ItemDisplayContext.NONE, null, null, 0);
             backpackRenderState.submit(poseStack, collector, packedLightIn, OverlayTexture.NO_OVERLAY, 0);
         }
