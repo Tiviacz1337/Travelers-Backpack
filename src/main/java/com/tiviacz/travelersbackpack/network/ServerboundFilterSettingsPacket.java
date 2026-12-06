@@ -4,6 +4,7 @@ import com.tiviacz.travelersbackpack.TravelersBackpack;
 import com.tiviacz.travelersbackpack.init.ModDataComponents;
 import com.tiviacz.travelersbackpack.inventory.BackpackWrapper;
 import com.tiviacz.travelersbackpack.inventory.menu.BackpackBaseMenu;
+import com.tiviacz.travelersbackpack.inventory.upgrades.UpgradeBase;
 import com.tiviacz.travelersbackpack.inventory.upgrades.filter.IFilter;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -11,11 +12,10 @@ import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.List;
+import java.util.Optional;
 
 public record ServerboundFilterSettingsPacket(int slot, List<Integer> settings) implements CustomPacketPayload {
     public static final Type<ServerboundFilterSettingsPacket> TYPE = new Type<>(Identifier.fromNamespaceAndPath(TravelersBackpack.MODID, "filter_settings"));
@@ -28,25 +28,19 @@ public record ServerboundFilterSettingsPacket(int slot, List<Integer> settings) 
 
     public static void handle(ServerboundFilterSettingsPacket message, ServerPlayNetworking.Context ctx) {
         ctx.server().execute(() -> {
+            if(!(ctx.player().containerMenu instanceof BackpackBaseMenu menu)) return;
 
-            Player player = ctx.player();
+            BackpackWrapper wrapper = menu.getWrapper();
+            if(message.slot() < 0 || message.slot() >= wrapper.getUpgrades().getSlots()) return;
 
-            if(player instanceof ServerPlayer serverPlayer && serverPlayer.containerMenu instanceof BackpackBaseMenu menu) {
-                BackpackWrapper wrapper = menu.getWrapper();
-                if(!wrapper.getUpgrades().getStackInSlot(message.slot()).isEmpty()) {
+            UpgradeBase<?> upgrade = wrapper.getUpgradeManager().mappedUpgrades.getOrDefault(message.slot(), Optional.empty()).orElse(null);
+            if(!(upgrade instanceof IFilter filter) || message.settings().size() != filter.getFilter().size()) return;
 
-                    ItemStack upgradeStack = wrapper.getUpgrades().getStackInSlot(message.slot()).copy();
-                    upgradeStack.set(ModDataComponents.FILTER_SETTINGS, message.settings());
-                    wrapper.getUpgrades().setStackInSlot(message.slot(), upgradeStack);
+            ItemStack upgradeStack = wrapper.getUpgrades().getStackInSlot(message.slot()).copy();
+            upgradeStack.set(ModDataComponents.FILTER_SETTINGS, List.copyOf(message.settings()));
+            wrapper.getUpgrades().setStackInSlot(message.slot(), upgradeStack);
 
-                    if(wrapper.getUpgradeManager().mappedUpgrades.get(message.slot()).isPresent()) {
-                        if(wrapper.getUpgradeManager().mappedUpgrades.get(message.slot()).get() instanceof IFilter filter) {
-                            filter.updateSettings();
-                        }
-                    }
-                    menu.getWrapper().saveHandler.run();
-                }
-            }
+            filter.updateSettings();
         });
     }
 
