@@ -82,6 +82,9 @@ public class BackpackWrapper {
     public Runnable abilityHandler = () -> {
     };
 
+    private boolean skipStorageSave;
+    private boolean storageChanged;
+
     public static final int STORAGE_ID = 0;
     public static final int UPGRADES_ID = 1;
     public static final int TOOLS_ID = 2;
@@ -568,6 +571,10 @@ public class BackpackWrapper {
         return new ItemStackHandler(stacks) {
             @Override
             protected void onContentsChanged(int slot) {
+                if(BackpackWrapper.this.skipStorageSave && dataId == STORAGE_ID) {
+                    BackpackWrapper.this.storageChanged = true;
+                    return;
+                }
                 setSlotChanged(slot, getStackInSlot(slot), dataId);
 
                 if(dataId == TOOLS_ID) {
@@ -600,6 +607,27 @@ public class BackpackWrapper {
                 this.stack.update(ModDataComponents.TOOLS_CONTAINER, ItemContainerContents.EMPTY, currentContents -> ContainerContentsHelper.updateStack(currentContents, getToolSize(), stack, index));
                 break;
         }
+    }
+
+    public void batchStorageUpdate(Runnable action) {
+        this.skipStorageSave = true;
+        this.storageChanged = false;
+        try {
+            action.run();
+        } finally {
+            this.skipStorageSave = false;
+            if(this.storageChanged) this.saveStorage();
+        }
+    }
+
+    public void saveStorage() {
+        if(this.dataLoad[STORAGE_ID] == 0) return;
+        NonNullList<ItemStack> items = NonNullList.withSize(this.inventory.getSlots(), ItemStack.EMPTY);
+        for(int i = 0; i < items.size(); i++) {
+            items.set(i, this.inventory.getStackInSlot(i));
+        }
+        this.stack.set(ModDataComponents.BACKPACK_CONTAINER, ItemContainerContents.fromItems(items));
+        this.saveHandler.run();
     }
 
     public void applyLowestTickInterval() {
