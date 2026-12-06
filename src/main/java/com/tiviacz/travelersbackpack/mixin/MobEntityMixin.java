@@ -11,6 +11,7 @@ import net.minecraft.util.RandomSource;
 import net.minecraft.world.DifficultyInstance;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.item.DyeColor;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.DyedItemColor;
 import net.minecraft.world.item.component.ItemContainerContents;
@@ -36,10 +37,11 @@ public abstract class MobEntityMixin extends LivingEntity {
             if((Object)this instanceof LivingEntity livingEntity && livingEntity.getItemBySlot(EquipmentSlot.CHEST).isEmpty() && !livingEntity.isBaby() && Reference.ALLOWED_TYPE_ENTRIES.contains(livingEntity.getType())) {
                 if(level.getRandom().nextFloat() < TravelersBackpackConfig.SERVER.world.chance.get()) {
                     boolean isNether = livingEntity.getType() == EntityType.PIGLIN || livingEntity.getType() == EntityType.WITHER_SKELETON;
+                    List<Item> entries = isNether ? ModItems.COMPATIBLE_NETHER_BACKPACK_ENTRIES : ModItems.COMPATIBLE_OVERWORLD_BACKPACK_ENTRIES;
+                    if(entries.isEmpty()) return;
+
                     RandomSource rand = level.getRandom();
-                    ItemStack backpack = isNether ?
-                            ModItems.COMPATIBLE_NETHER_BACKPACK_ENTRIES.get(rand.nextIntBetweenInclusive(0, ModItems.COMPATIBLE_NETHER_BACKPACK_ENTRIES.size() - 1)).getDefaultInstance() :
-                            ModItems.COMPATIBLE_OVERWORLD_BACKPACK_ENTRIES.get(rand.nextIntBetweenInclusive(0, ModItems.COMPATIBLE_OVERWORLD_BACKPACK_ENTRIES.size() - 1)).getDefaultInstance();
+                    ItemStack backpack = entries.get(rand.nextIntBetweenInclusive(0, entries.size() - 1)).getDefaultInstance();
 
                     backpack.set(ModDataComponents.SLEEPING_BAG_COLOR, DyeColor.values()[rand.nextIntBetweenInclusive(0, DyeColor.values().length - 1)].getId());
                     boolean flag = false;

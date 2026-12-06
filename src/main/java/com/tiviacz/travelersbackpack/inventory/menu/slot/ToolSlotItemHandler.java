@@ -8,12 +8,11 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.*;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class ToolSlotItemHandler extends SlotItemHandler {
     private final BackpackWrapper wrapper;
-    public static final List<Item> TOOL_SLOTS_ACCEPTABLE_ITEMS = new ArrayList<>();
+    public static List<Item> TOOL_SLOTS_ACCEPTABLE_ITEMS = List.of();
 
     public ToolSlotItemHandler(BackpackWrapper wrapper, int index, int xPosition, int yPosition) {
         super(wrapper.getTools(), index, xPosition, yPosition);

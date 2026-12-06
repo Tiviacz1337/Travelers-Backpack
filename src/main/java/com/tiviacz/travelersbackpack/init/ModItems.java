@@ -23,7 +23,6 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.item.Item;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class ModItems {
@@ -223,8 +222,8 @@ public class ModItems {
         return ResourceKey.create(Registries.ITEM, resourceLocation(name));
     }
 
-    public static final List<Item> COMPATIBLE_OVERWORLD_BACKPACK_ENTRIES = new ArrayList<>();
-    public static final List<Item> COMPATIBLE_NETHER_BACKPACK_ENTRIES = new ArrayList<>();
+    public static List<Item> COMPATIBLE_OVERWORLD_BACKPACK_ENTRIES = List.of();
+    public static List<Item> COMPATIBLE_NETHER_BACKPACK_ENTRIES = List.of();
 
     public static void registerItemFluidStorage() {
         FluidStorage.ITEM.registerForItems((stack, context) -> {
