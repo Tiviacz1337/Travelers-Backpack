@@ -14,6 +14,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 public abstract class FilterSettingsBase {
@@ -21,15 +22,15 @@ public abstract class FilterSettingsBase {
     protected List<String> filterTags = new ArrayList<>();
     protected List<TagKey<Item>> tags = new ArrayList<>();
     protected List<Integer> filterSettings;
-    protected ItemStacksResourceHandler storage;
+    protected Supplier<ItemStacksResourceHandler> storage;
     protected HolderLookup.Provider access;
     private final int slotLimit;
 
-    public FilterSettingsBase(ItemStacksResourceHandler storage, List<ItemStack> items, List<Integer> filterSettings, HolderLookup.Provider access, int slotLimit) {
+    public FilterSettingsBase(Supplier<ItemStacksResourceHandler> storage, List<ItemStack> items, List<Integer> filterSettings, HolderLookup.Provider access, int slotLimit) {
         this(storage, items, filterSettings, List.of(), access, slotLimit);
     }
 
-    public FilterSettingsBase(ItemStacksResourceHandler storage, List<ItemStack> items, List<Integer> filterSettings, List<String> filterTags, HolderLookup.Provider access, int slotLimit) {
+    public FilterSettingsBase(Supplier<ItemStacksResourceHandler> storage, List<ItemStack> items, List<Integer> filterSettings, List<String> filterTags, HolderLookup.Provider access, int slotLimit) {
         this.filterItems = items;
         this.filterTags = filterTags;
         this.filterSettings = filterSettings;
@@ -59,6 +60,7 @@ public abstract class FilterSettingsBase {
 
     public Stream<ItemStack> streamStorageContents() {
         List<ItemStack> arrayList = new ArrayList<>();
+        ItemStacksResourceHandler storage = this.storage.get();
         for(int i = 0; i < StacksHandlerUtils.getSlots(storage); i++) {
             if(!StacksHandlerUtils.getStackInSlot(storage, i).isEmpty()) {
                 arrayList.add(StacksHandlerUtils.getStackInSlot(storage, i));

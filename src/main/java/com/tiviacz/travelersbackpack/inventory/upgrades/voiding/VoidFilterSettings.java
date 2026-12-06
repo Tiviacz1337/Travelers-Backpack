@@ -11,6 +11,7 @@ import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 public class VoidFilterSettings extends FilterSettingsBase {
     //Button Types
@@ -30,7 +31,7 @@ public class VoidFilterSettings extends FilterSettingsBase {
     public static final int MATCH_COMPONENTS = 0;
     public static final int IGNORE_COMPONENTS = 1;
 
-    public VoidFilterSettings(ItemStacksResourceHandler storage, List<ItemStack> items, List<Integer> filterSettings, List<String> filterTags, HolderLookup.Provider access) {
+    public VoidFilterSettings(Supplier<ItemStacksResourceHandler> storage, List<ItemStack> items, List<Integer> filterSettings, List<String> filterTags, HolderLookup.Provider access) {
         super(storage, items, filterSettings, filterTags, access, TravelersBackpackConfig.SERVER.backpackUpgrades.voidUpgradeSettings.filterSlotCount.get());
     }
 

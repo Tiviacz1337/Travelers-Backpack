@@ -11,6 +11,7 @@ import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 public class MagnetFilterSettings extends FilterSettingsBase {
     //Button Types
@@ -29,7 +30,7 @@ public class MagnetFilterSettings extends FilterSettingsBase {
     public static final int MATCH_COMPONENTS = 0;
     public static final int IGNORE_COMPONENTS = 1;
 
-    public MagnetFilterSettings(ItemStacksResourceHandler storage, List<ItemStack> items, List<Integer> filterSettings, List<String> filterTags, HolderLookup.Provider access) {
+    public MagnetFilterSettings(Supplier<ItemStacksResourceHandler> storage, List<ItemStack> items, List<Integer> filterSettings, List<String> filterTags, HolderLookup.Provider access) {
         super(storage, items, filterSettings, filterTags, access, TravelersBackpackConfig.SERVER.backpackUpgrades.magnetUpgradeSettings.filterSlotCount.get());
     }
 

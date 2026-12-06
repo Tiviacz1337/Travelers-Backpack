@@ -17,6 +17,7 @@ import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 public class FeedingFilterSettings extends FilterSettingsBase {
     //Button Types
@@ -35,7 +36,7 @@ public class FeedingFilterSettings extends FilterSettingsBase {
     public static final int BLOCK_BAD_EFFECTS = 0;
     public static final int ALLOW_BAD_EFFECTS = 1;
 
-    public FeedingFilterSettings(ItemStacksResourceHandler storage, List<ItemStack> items, List<Integer> filterSettings, HolderLookup.Provider access) {
+    public FeedingFilterSettings(Supplier<ItemStacksResourceHandler> storage, List<ItemStack> items, List<Integer> filterSettings, HolderLookup.Provider access) {
         super(storage, items, filterSettings, access, TravelersBackpackConfig.SERVER.backpackUpgrades.feedingUpgradeSettings.filterSlotCount.get());
     }
 
