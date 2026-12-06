@@ -10,6 +10,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 public class MagnetFilterSettings extends FilterSettingsBase {
     //Button Types
@@ -28,7 +29,7 @@ public class MagnetFilterSettings extends FilterSettingsBase {
     public static final int MATCH_COMPONENTS = 0;
     public static final int IGNORE_COMPONENTS = 1;
 
-    public MagnetFilterSettings(ItemStackHandler storage, List<ItemStack> items, List<Integer> filterSettings, List<String> filterTags) {
+    public MagnetFilterSettings(Supplier<ItemStackHandler> storage, List<ItemStack> items, List<Integer> filterSettings, List<String> filterTags) {
         super(storage, items, filterSettings, filterTags, TravelersBackpackConfig.SERVER.backpackUpgrades.magnetUpgradeSettings.filterSlotCount.get());
     }
 

@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 public abstract class FilterSettingsBase {
@@ -19,14 +20,14 @@ public abstract class FilterSettingsBase {
     protected List<String> filterTags = new ArrayList<>();
     protected List<TagKey<Item>> tags = new ArrayList<>();
     protected List<Integer> filterSettings;
-    protected ItemStackHandler storage;
+    protected Supplier<ItemStackHandler> storage;
     private final int slotLimit;
 
-    public FilterSettingsBase(ItemStackHandler storage, List<ItemStack> items, List<Integer> filterSettings, int slotLimit) {
+    public FilterSettingsBase(Supplier<ItemStackHandler> storage, List<ItemStack> items, List<Integer> filterSettings, int slotLimit) {
         this(storage, items, filterSettings, List.of(), slotLimit);
     }
 
-    public FilterSettingsBase(ItemStackHandler storage, List<ItemStack> items, List<Integer> filterSettings, List<String> filterTags, int slotLimit) {
+    public FilterSettingsBase(Supplier<ItemStackHandler> storage, List<ItemStack> items, List<Integer> filterSettings, List<String> filterTags, int slotLimit) {
         this.filterItems = items;
         this.filterTags = filterTags;
         this.filterSettings = filterSettings;
@@ -52,6 +53,7 @@ public abstract class FilterSettingsBase {
 
     public Stream<ItemStack> streamStorageContents() {
         List<ItemStack> arrayList = new ArrayList<>();
+        ItemStackHandler storage = this.storage.get();
         for(int i = 0; i < storage.getSlots(); i++) {
             if(!storage.getStackInSlot(i).isEmpty()) {
                 arrayList.add(storage.getStackInSlot(i));

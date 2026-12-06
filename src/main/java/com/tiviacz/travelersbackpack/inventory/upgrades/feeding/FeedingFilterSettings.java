@@ -16,6 +16,7 @@ import net.minecraft.world.item.consume_effects.ConsumeEffect;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
+import java.util.function.Supplier;
 
 public class FeedingFilterSettings extends FilterSettingsBase {
     //Button Types
@@ -34,7 +35,7 @@ public class FeedingFilterSettings extends FilterSettingsBase {
     public static final int BLOCK_BAD_EFFECTS = 0;
     public static final int ALLOW_BAD_EFFECTS = 1;
 
-    public FeedingFilterSettings(ItemStackHandler storage, List<ItemStack> items, List<Integer> filterSettings) {
+    public FeedingFilterSettings(Supplier<ItemStackHandler> storage, List<ItemStack> items, List<Integer> filterSettings) {
         super(storage, items, filterSettings, TravelersBackpackConfig.SERVER.backpackUpgrades.feedingUpgradeSettings.filterSlotCount.get());
     }
 
