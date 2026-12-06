@@ -5,6 +5,7 @@ import com.tiviacz.travelersbackpack.inventory.BackpackWrapper;
 import com.tiviacz.travelersbackpack.util.InventoryHelper;
 import com.tiviacz.travelersbackpack.util.ItemStackUtils;
 import com.tiviacz.travelersbackpack.util.Reference;
+import com.tiviacz.travelersbackpack.util.StacksHandlerUtils;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -27,15 +28,17 @@ public class ContainerSorter {
     public static final int TRANSFER_TO_PLAYER = 3;
 
     public static void selectSort(BackpackWrapper backpackWrapper, Player player, int button, boolean shiftPressed) {
-        if(button == SORT_BACKPACK) {
-            sortBackpack(backpackWrapper, player, backpackWrapper.getSortType(), shiftPressed);
-        } else if(button == QUICK_STACK) {
-            quickStackToBackpackNoSort(backpackWrapper, player, shiftPressed);
-        } else if(button == TRANSFER_TO_BACKPACK) {
-            transferToBackpackNoSort(backpackWrapper, player, shiftPressed);
-        } else if(button == TRANSFER_TO_PLAYER) {
-            transferToPlayer(backpackWrapper, player);
-        }
+        backpackWrapper.batchStorageUpdate(() -> {
+            if(button == SORT_BACKPACK) {
+                sortBackpack(backpackWrapper, player, backpackWrapper.getSortType(), shiftPressed);
+            } else if(button == QUICK_STACK) {
+                quickStackToBackpackNoSort(backpackWrapper, player, shiftPressed);
+            } else if(button == TRANSFER_TO_BACKPACK) {
+                transferToBackpackNoSort(backpackWrapper, player, shiftPressed);
+            } else if(button == TRANSFER_TO_PLAYER) {
+                transferToPlayer(backpackWrapper, player);
+            }
+        });
     }
 
     public static void sortBackpack(BackpackWrapper backpackWrapper, Player player, SortSelector.SortType type, boolean shiftPressed) {
@@ -43,18 +46,16 @@ public class ContainerSorter {
             backpackWrapper.setNextSortType();
         } else {
             List<ItemStack> stacks = new ArrayList<>();
-            CustomResourceHandler storage = new CustomResourceHandler(backpackWrapper, backpackWrapper.getStorage());
-            for(int i = 0; i < storage.getSlots(); i++) {
-                addStackWithMerge(stacks, backpackWrapper.getUnsortableSlots().contains(i) ? ItemStack.EMPTY : storage.getStackInSlot(i));
-            }
-            if(!stacks.isEmpty()) {
-                stacks.sort(SortSelector.getSortTypeComparator(stacks, type));
+            ItemStacksResourceHandler storage = backpackWrapper.getStorage();
+            for(int i = 0; i < storage.size(); i++) {
+                addStackWithMerge(stacks, backpackWrapper.getUnsortableSlots().contains(i) ? ItemStack.EMPTY : StacksHandlerUtils.getStackInSlot(storage, i));
             }
             if(stacks.isEmpty()) return;
+            stacks.sort(SortSelector.getSortTypeComparator(stacks, type));
             int j = 0;
-            for(int i = 0; i < storage.getSlots(); i++) {
+            for(int i = 0; i < storage.size(); i++) {
                 if(backpackWrapper.getUnsortableSlots().contains(i)) continue;
-                storage.setStackInSlot(i, j < stacks.size() ? stacks.get(j) : ItemStack.EMPTY);
+                StacksHandlerUtils.setStackInSlot(storage, i, j < stacks.size() ? stacks.get(j) : ItemStack.EMPTY);
                 j++;
             }
         }
@@ -73,7 +74,7 @@ public class ContainerSorter {
             if(playerStack.isEmpty() || !storedItems.contains(playerStack.getItem()) || isBackpackSlot(backpackWrapper, player, i))
                 continue;
             ItemStack ext = InventoryHelper.extractItem(playerStacks, i, Integer.MAX_VALUE, false);
-            ext = insertWithMerge(storage, ext, 0, storage.getSlots());
+            ext = insertWithMerge(storage, ext, 0, storage.getSlots(), false);
             if(!ext.isEmpty()) {
                 ItemUtil.insertItemReturnRemaining(playerStacks, i, ext, false, null);
             }
@@ -106,7 +107,7 @@ public class ContainerSorter {
             if(playerStack.isEmpty() || isBackpackSlot(backpackWrapper, player, i))
                 continue;
             ItemStack ext = InventoryHelper.extractItem(playerStacks, i, Integer.MAX_VALUE, false);
-            ext = insertWithMerge(wrapper, ext, 0, wrapper.getSlots());
+            ext = insertWithMerge(wrapper, ext, 0, wrapper.getSlots(), false);
             if(!ext.isEmpty()) {
                 ItemUtil.insertItemReturnRemaining(playerStacks, i, ext, false, null);
             }
@@ -119,8 +120,10 @@ public class ContainerSorter {
         for(int i = 0; i < wrapper.getSlots(); ++i) {
             ItemStack stack = wrapper.getStackInSlot(i);
             if(stack.isEmpty()) continue;
-            ItemStack ext = InventoryHelper.extractItem(wrapper, i, Integer.MAX_VALUE, false);
-            ext = insertWithMerge(playerStacks, ext, 9, 36);
+            int amount = stack.getCount() - insertWithMerge(playerStacks, stack, 9, 36, true).getCount();
+            if(amount <= 0) continue;
+            ItemStack ext = InventoryHelper.extractItem(wrapper, i, amount, false);
+            ext = insertWithMerge(playerStacks, ext, 9, 36, false);
             if(!ext.isEmpty()) {
                 wrapper.isTransferToPlayer = true;
                 ItemUtil.insertItemReturnRemaining(wrapper, i, ext, false, null);
@@ -129,15 +132,15 @@ public class ContainerSorter {
         }
     }
 
-    private static ItemStack insertWithMerge(ResourceHandler<ItemResource> handler, ItemStack stack, int start, int end) {
+    private static ItemStack insertWithMerge(ResourceHandler<ItemResource> handler, ItemStack stack, int start, int end, boolean simulate) {
         for(int j = start; j < end && !stack.isEmpty(); ++j) {
             if(ItemStack.isSameItemSameComponents(handler.getResource(j).toStack(), stack)) {
-                stack = ItemUtil.insertItemReturnRemaining(handler, j, stack, false, null);
+                stack = ItemUtil.insertItemReturnRemaining(handler, j, stack, simulate, null);
             }
         }
         for(int j = start; j < end && !stack.isEmpty(); ++j) {
             if(handler.getResource(j).isEmpty()) {
-                stack = ItemUtil.insertItemReturnRemaining(handler, j, stack, false, null);
+                stack = ItemUtil.insertItemReturnRemaining(handler, j, stack, simulate, null);
             }
         }
         return stack;
