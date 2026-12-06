@@ -227,7 +227,7 @@ public class ModItems {
 
     public static void registerItemFluidStorage() {
         FluidStorage.ITEM.registerForItems((stack, context) -> {
-                    BackpackWrapper wrapper = BackpackWrapper.fromStack(stack);
+                    BackpackWrapper wrapper = BackpackWrapper.fromStackFluidAccess(stack);
                     if(wrapper.getUpgradeManager().getUpgrade(TanksUpgrade.class).isPresent()) {
                         return new CombinedSlottedStorage<FluidVariant, SlottedStorage<FluidVariant>>(List.of(new FluidStorageItemWrapper(context, true), new FluidStorageItemWrapper(context, false)));
                     }
