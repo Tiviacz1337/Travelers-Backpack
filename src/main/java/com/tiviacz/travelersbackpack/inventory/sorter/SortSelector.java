@@ -11,6 +11,7 @@ import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.ItemEnchantments;
 
 import java.util.*;
+import java.util.function.Function;
 
 public class SortSelector {
     public enum SortType {
@@ -25,10 +26,18 @@ public class SortSelector {
 
     public static Comparator<ItemStack> getSortTypeComparator(List<ItemStack> stacks, SortType type) {
         return switch(type) {
-            case CATEGORY -> Comparator.comparing(SortSelector::getStringForCategorySort);
-            case NAME -> Comparator.comparing(SortSelector::getStringForNameSort);
+            case CATEGORY -> getStringTypeComparator(stacks, SortSelector::getStringForCategorySort);
+            case NAME -> getStringTypeComparator(stacks, SortSelector::getStringForNameSort);
             case COUNT -> getCountTypeComparator(stacks);
         };
+    }
+
+    public static Comparator<ItemStack> getStringTypeComparator(List<ItemStack> stacks, Function<ItemStack, String> keyFunction) {
+        Map<ItemStack, String> keys = new IdentityHashMap<>();
+        for(ItemStack stack : stacks) {
+            keys.put(stack, keyFunction.apply(stack));
+        }
+        return Comparator.comparing(stack -> keys.computeIfAbsent(stack, keyFunction));
     }
 
     public static Comparator<ItemStack> getCountTypeComparator(List<ItemStack> stacks) {
@@ -41,14 +50,18 @@ public class SortSelector {
             }
             return item1.getDescriptionId().compareTo(item2.getDescriptionId());
         });
+        HashMap<Item, Integer> positions = new HashMap<>();
+        for(int i = 0; i < sortedItems.size(); i++) {
+            positions.put(sortedItems.get(i), i);
+        }
 
         return (stack1, stack2) -> {
             if(stack1.isEmpty() && stack2.isEmpty()) return 0;
             if(stack1.isEmpty()) return 1;
             if(stack2.isEmpty()) return -1;
 
-            int index1 = sortedItems.indexOf(stack1.getItem());
-            int index2 = sortedItems.indexOf(stack2.getItem());
+            int index1 = positions.getOrDefault(stack1.getItem(), -1);
+            int index2 = positions.getOrDefault(stack2.getItem(), -1);
 
             return Integer.compare(index1, index2);
         };
@@ -117,6 +130,6 @@ public class SortSelector {
     }
 
     private static String toolDurabilityCase(ItemStack stack, String name) {
-        return name + stack.getDamageValue();
+        return name + String.format("%05d", stack.getDamageValue());
     }
 }
