@@ -85,18 +85,9 @@ public class UpgradeManager {
 
     public void detectedChange(ItemStack previousStack, int slot) {
         boolean updatePosition = false;
-        boolean needsUpdate = false;
 
-        //Trinkets Fix if there's desync
-        //---
-        if(isUpgradeReplaced(slot)) {
-            needsUpdate = this.invalidateUpgrade(slot);
-        }
-
-        if(applyUpgrade(slot)) {
-            needsUpdate = true;
-        }
-        //---
+        //Sync upgrades with upgrade slots
+        boolean needsUpdate = updateUpgrades();
 
         //Update if tab changed status
         boolean changedTabStatus = getTabStatus(previousStack) != getTabStatus(StacksHandlerUtils.getStackInSlot(getUpgradesHandler(), slot));
@@ -108,13 +99,6 @@ public class UpgradeManager {
                 updatePosition = true;
             }
             needsUpdate = true;
-        }
-
-        if(mappedUpgrades.containsKey(slot)) {
-            if(!(StacksHandlerUtils.getStackInSlot(getUpgradesHandler(), slot).getItem() instanceof UpgradeItem)) {
-                needsUpdate = this.invalidateUpgrade(slot);
-                updatePosition = false;
-            }
         }
 
         //Update menu and screen
@@ -130,13 +114,46 @@ public class UpgradeManager {
         }
     }
 
-    public boolean isUpgradeReplaced(int slot) {
+    //Matches active upgrades with items in upgrade slots
+    //Result depends only on current slots, not on the order of changes, so client and server always end up the same
+    public boolean updateUpgrades() {
+        boolean changed = false;
+
+        //Remove upgrades that are no longer in their slots
+        for(int slot : new ArrayList<>(this.mappedUpgrades.keySet())) {
+            if(isUpgradeInvalid(slot) && invalidateUpgrade(slot)) {
+                changed = true;
+            }
+        }
+
+        //Remove upgrades without slot
+        for(UpgradeBase<?> upgrade : new ArrayList<>(this.upgrades)) {
+            if(!this.mappedUpgrades.containsValue(Optional.of(upgrade))) {
+                upgrade.remove();
+                this.upgrades.remove(upgrade);
+                changed = true;
+            }
+        }
+
+        //Add upgrades from slots
+        for(int slot = 0; slot < getUpgradesHandler().size(); slot++) {
+            if(!this.mappedUpgrades.containsKey(slot) && applyUpgrade(slot)) {
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    public boolean isUpgradeInvalid(int slot) {
         Optional<UpgradeBase<?>> upgrade = this.mappedUpgrades.get(slot);
         if(upgrade == null || upgrade.isEmpty()) {
             return false;
         }
+        if(slot >= getUpgradesHandler().size()) {
+            return true;
+        }
         ItemStack upgradeStack = StacksHandlerUtils.getStackInSlot(getUpgradesHandler(), slot);
-        return upgradeStack.getItem() instanceof UpgradeItem upgradeItem && !upgrade.get().getClass().equals(upgradeItem.getUpgradeClass());
+        return !(upgradeStack.getItem() instanceof UpgradeItem upgradeItem) || !upgrade.get().getClass().equals(upgradeItem.getUpgradeClass());
     }
 
     public boolean applyUpgrade(int slot) {
