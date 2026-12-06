@@ -10,29 +10,24 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
-public record ServerboundRetrieveBackpackPacket(ItemStack backpackHolder) implements CustomPacketPayload {
+public record ServerboundRetrieveBackpackPacket() implements CustomPacketPayload {
     public static final Type<ServerboundRetrieveBackpackPacket> TYPE = new Type<>(Identifier.fromNamespaceAndPath(TravelersBackpack.MODID, "retrieve_backpack"));
-
-    public static final StreamCodec<RegistryFriendlyByteBuf, ServerboundRetrieveBackpackPacket> STREAM_CODEC = StreamCodec.composite(
-            ItemStack.OPTIONAL_STREAM_CODEC, ServerboundRetrieveBackpackPacket::backpackHolder,
-            ServerboundRetrieveBackpackPacket::new
-    );
+    public static final ServerboundRetrieveBackpackPacket INSTANCE = new ServerboundRetrieveBackpackPacket();
+    public static final StreamCodec<RegistryFriendlyByteBuf, ServerboundRetrieveBackpackPacket> STREAM_CODEC = StreamCodec.unit(INSTANCE);
 
     public static void handle(ServerboundRetrieveBackpackPacket message, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
-            if(ctx.player() instanceof ServerPlayer serverPlayer && ctx.player().containerMenu instanceof InventoryMenu menu && menu.getCarried().isEmpty()) {
-                if(AttachmentUtils.getAttachment(ctx.player()).get().hasBackpack()) {
-                    ItemStack backpack = AttachmentUtils.getAttachment(ctx.player()).get().getBackpack().copy();
-                    AttachmentUtils.getAttachment(ctx.player()).ifPresent(attachment -> {
-                        BackpackManager.addBackpack(serverPlayer, backpack);
-                        attachment.equipBackpack(new ItemStack(Items.AIR, 0));
-                        attachment.synchronise();
-                    });
-                    menu.setCarried(backpack);
-                }
+            if(ctx.player() instanceof ServerPlayer player && player.containerMenu instanceof InventoryMenu menu && menu.getCarried().isEmpty()) {
+                AttachmentUtils.getAttachment(player).ifPresent(attachment -> {
+                    if(attachment.hasBackpack()) {
+                        ItemStack backpack = attachment.getBackpack().copy();
+                        BackpackManager.addBackpack(player, backpack);
+                        attachment.remove();
+                        menu.setCarried(backpack);
+                    }
+                });
             }
         });
     }

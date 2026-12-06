@@ -5,49 +5,45 @@ import com.tiviacz.travelersbackpack.init.ModDataComponents;
 import com.tiviacz.travelersbackpack.inventory.BackpackWrapper;
 import com.tiviacz.travelersbackpack.inventory.menu.BackpackBaseMenu;
 import com.tiviacz.travelersbackpack.inventory.upgrades.FilterUpgradeBase;
+import com.tiviacz.travelersbackpack.inventory.upgrades.UpgradeBase;
 import com.tiviacz.travelersbackpack.util.StacksHandlerUtils;
 import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.codec.ByteBufCodecs;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.network.protocol.common.custom.CustomPacketPayload;
 import net.minecraft.resources.Identifier;
-import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.network.handling.IPayloadContext;
 
 import java.util.List;
+import java.util.Optional;
 
 public record ServerboundFilterTagsPacket(int slot, List<String> tags) implements CustomPacketPayload {
     public static final Type<ServerboundFilterTagsPacket> TYPE = new Type<>(Identifier.fromNamespaceAndPath(TravelersBackpack.MODID, "filter_tags"));
 
     public static final StreamCodec<RegistryFriendlyByteBuf, ServerboundFilterTagsPacket> STREAM_CODEC = StreamCodec.composite(
             ByteBufCodecs.INT, ServerboundFilterTagsPacket::slot,
-            ByteBufCodecs.STRING_UTF8.apply(ByteBufCodecs.list()), ServerboundFilterTagsPacket::tags,
+            ByteBufCodecs.stringUtf8(256).apply(ByteBufCodecs.list(256)), ServerboundFilterTagsPacket::tags,
             ServerboundFilterTagsPacket::new
     );
 
     public static void handle(ServerboundFilterTagsPacket message, IPayloadContext ctx) {
         ctx.enqueueWork(() -> {
-            Player player = ctx.player();
+            if(!(ctx.player().containerMenu instanceof BackpackBaseMenu menu)) return;
 
-            if(player instanceof ServerPlayer serverPlayer && serverPlayer.containerMenu instanceof BackpackBaseMenu menu) {
-                BackpackWrapper wrapper = menu.getWrapper();
-                if(!StacksHandlerUtils.getStackInSlot(wrapper.getUpgrades(), message.slot).isEmpty()) {
+            BackpackWrapper wrapper = menu.getWrapper();
+            if(message.slot() < 0 || message.slot() >= wrapper.getUpgrades().size()) return;
 
-                    ItemStack upgradeStack = StacksHandlerUtils.getStackInSlot(wrapper.getUpgrades(), message.slot).copy();
-                    upgradeStack.set(ModDataComponents.FILTER_TAGS, message.tags);
-                    StacksHandlerUtils.setStackInSlot(wrapper.getUpgrades(), message.slot, upgradeStack);
+            UpgradeBase<?> upgrade = wrapper.getUpgradeManager().mappedUpgrades.getOrDefault(message.slot(), Optional.empty()).orElse(null);
+            if(!(upgrade instanceof FilterUpgradeBase<?, ?> filterUpgrade)) return;
 
-                    if(wrapper.getUpgradeManager().mappedUpgrades.get(message.slot).isPresent()) {
-                        if(wrapper.getUpgradeManager().mappedUpgrades.get(message.slot).get() instanceof FilterUpgradeBase<?, ?> filterUpgrade) {
-                            filterUpgrade.getFilterSettings().updateFilterTags(message.tags);
-                        }
-                    }
+            List<String> tags = message.tags().stream().filter(tag -> Identifier.tryParse(tag) != null).distinct().toList();
 
-                    menu.getWrapper().saveHandler.run();
-                }
-            }
+            ItemStack upgradeStack = StacksHandlerUtils.getStackInSlot(wrapper.getUpgrades(), message.slot()).copy();
+            upgradeStack.set(ModDataComponents.FILTER_TAGS, tags);
+            StacksHandlerUtils.setStackInSlot(wrapper.getUpgrades(), message.slot(), upgradeStack);
+
+            filterUpgrade.getFilterSettings().updateFilterTags(tags);
         });
     }
 
