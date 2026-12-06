@@ -6,6 +6,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -19,8 +20,9 @@ public class LivingEntityPriorityMixin {
         if(!(e instanceof ServerPlayer player)) return;
 
         //Mixin responsible only for creating backup of equipped backpack before any compatibility actions are taken, does not make any changes to backpacks or anything
-        if(AttachmentUtils.isWearingBackpack(player)) {
-            BackpackManager.addBackpack(player, AttachmentUtils.getWearingBackpack(player));
+        ItemStack backpack = AttachmentUtils.getWearingBackpack(player);
+        if(!backpack.isEmpty()) {
+            BackpackManager.addBackpack(player, backpack);
         }
     }
 }

@@ -23,9 +23,8 @@ public class UniversalGravesCompat implements GraveInventoryMask {
     public void addToGrave(ServerPlayer serverPlayerEntity, ItemConsumer itemConsumer) {
         if(TravelersBackpack.enableIntegration()) return;
 
-        if(AttachmentUtils.isWearingBackpack(serverPlayerEntity)) {
-            ItemStack stack = AttachmentUtils.getWearingBackpack(serverPlayerEntity);
-
+        ItemStack stack = AttachmentUtils.getWearingBackpack(serverPlayerEntity);
+        if(!stack.isEmpty()) {
             if(GravesApi.canAddItem(serverPlayerEntity, stack)) {
                 itemConsumer.addItem(stack, 0);
 

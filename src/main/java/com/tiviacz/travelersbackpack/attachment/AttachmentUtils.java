@@ -29,11 +29,8 @@ public class AttachmentUtils {
     }
 
     public static void registerJoinEquip() {
-        ServerPlayerEvents.JOIN.register((player) -> {
-            AttachmentUtils.getAttachment(player).ifPresent(attachment -> {
-                attachment.equipBackpack(attachment.getBackpack(), player);
-            });
-        });
+        ServerPlayerEvents.JOIN.register((player) -> AttachmentUtils.getAttachment(player).ifPresent(attachment -> attachment.equipBackpack(attachment.getBackpack(), player)));
+        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> AttachmentUtils.synchronise(player));
 
         EntityTrackingEvents.START_TRACKING.register((trackedEntity, player) -> {
             if(trackedEntity instanceof ServerPlayer wearer && player instanceof ServerPlayer viewer) {
@@ -42,14 +39,6 @@ public class AttachmentUtils {
                     ServerPlayNetworking.send(viewer, new ClientboundSyncAttachmentPacket(wearer.getId(), backpack));
                 }
             }
-        });
-
-        //#TODO get rid of level and player instance in the future
-        //Refresh player and world instance
-        ServerEntityLevelChangeEvents.AFTER_PLAYER_CHANGE_LEVEL.register((player, origin, destination) -> {
-            AttachmentUtils.getAttachment(player).ifPresent(attachment -> {
-                attachment.equipBackpack(attachment.getBackpack(), player);
-            });
         });
     }
 
@@ -68,10 +57,7 @@ public class AttachmentUtils {
             }*/
             return false;
         }
-        if(getAttachment(player).isPresent()) {
-            return getAttachment(player).get().hasBackpack() && getAttachment(player).get().getBackpack().getItem() instanceof TravelersBackpackItem;
-        }
-        return false;
+        return getAttachment(player).map(BackpackAttachment::hasBackpack).orElse(false);
     }
 
     public static ItemStack getWearingBackpack(Player player) {
@@ -87,17 +73,18 @@ public class AttachmentUtils {
             } */
             return ItemStack.EMPTY;
         }
-        return isWearingBackpack(player) ? getAttachment(player).get().getBackpack() : ItemStack.EMPTY;
+        return getAttachment(player).filter(BackpackAttachment::hasBackpack).map(BackpackAttachment::getBackpack).orElse(ItemStack.EMPTY);
     }
 
     public static void equipBackpack(Player player, ItemStack stack) {
-        if(getAttachment(player).isPresent() && !isWearingBackpack(player)) {
-            getAttachment(player).ifPresent(attachment -> attachment.equipBackpack(stack, player));
-            player.level().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 1.0F, (1.0F + (player.level().getRandom().nextFloat() - player.level().getRandom().nextFloat()) * 0.2F) * 0.7F);
-
-            //Sync
-            synchronise(player);
-        }
+        getAttachment(player).ifPresent(attachment -> {
+            if(!isWearingBackpack(player)) { //Check integration
+                attachment.equipBackpack(stack, player);
+                if(attachment.hasBackpack()) {
+                    player.level().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER.value(), SoundSource.PLAYERS, 1.0F, (1.0F + (player.level().getRandom().nextFloat() - player.level().getRandom().nextFloat()) * 0.2F) * 0.7F);
+                }
+            }
+        });
     }
 
     @Nullable
@@ -113,10 +100,7 @@ public class AttachmentUtils {
             }
             return null;
         }
-        if(isWearingBackpack(player)) {
-            return AttachmentUtils.getAttachment(player).map(BackpackAttachment::getWrapper).orElse(null);
-        }
-        return null;
+        return getAttachment(player).filter(BackpackAttachment::hasBackpack).map(BackpackAttachment::getWrapper).orElse(null);
     }
 
     //Artificial wrapper for actions that do not require loading items
@@ -141,14 +125,12 @@ public class AttachmentUtils {
     @Nullable
     public static BackpackWrapper getBackpackWrapper(Player player, int[] dataLoad) {
         if(TravelersBackpack.enableIntegration()) {
-            if(isWearingBackpack(player)) {
-                return BackpackWrapper.getBackpackWrapper(player, getWearingBackpack(player), dataLoad);
+            ItemStack backpack = getWearingBackpack(player);
+            if(!backpack.isEmpty()) {
+                return BackpackWrapper.getBackpackWrapper(player, backpack, dataLoad);
             }
             return null;
         }
-        if(isWearingBackpack(player)) {
-            return AttachmentUtils.getAttachment(player).map(BackpackAttachment::getWrapper).orElse(null);
-        }
-        return null;
+        return getAttachment(player).filter(BackpackAttachment::hasBackpack).map(BackpackAttachment::getWrapper).orElse(null);
     }
 }

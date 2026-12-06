@@ -54,9 +54,10 @@ public class RightClickHandler {
 
             //Quick Unequip
             if(TravelersBackpackConfig.SERVER.backpackSettings.rightClickUnequip.get() && !TravelersBackpack.enableIntegration()) {
-                if(AttachmentUtils.isWearingBackpack(player)) {
+                ItemStack wearingBackpack = AttachmentUtils.getWearingBackpack(player);
+                if(!wearingBackpack.isEmpty()) {
                     if(player.isShiftKeyDown() && hand == InteractionHand.MAIN_HAND && player.getMainHandItem().isEmpty()) {
-                        ItemStack backpackStack = AttachmentUtils.getWearingBackpack(player).copy();
+                        ItemStack backpackStack = wearingBackpack.copy();
                         UseOnContext context = new UseOnContext(level, player, hand, backpackStack, hitResult);
                         boolean quickPickupFlag = level.getBlockState(pos).getBlock() instanceof TravelersBackpackBlock;
 

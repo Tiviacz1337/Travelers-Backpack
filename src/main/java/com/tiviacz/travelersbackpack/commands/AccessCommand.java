@@ -45,10 +45,9 @@ public class AccessCommand {
 
     public int openTargetInventory(CommandSourceStack source, ServerPlayer target) throws CommandSyntaxException {
         ServerPlayer self = source.getPlayerOrException();
-        boolean hasBackpack = AttachmentUtils.isWearingBackpack(target);
         ItemStack stack = AttachmentUtils.getWearingBackpack(target);
 
-        if(hasBackpack) {
+        if(!stack.isEmpty()) {
             BackpackContainer.openAnotherPlayerBackpack(self, target, stack, OpenContext.EQUIPPED);
             source.sendSuccess(() -> Component.literal("Accessing backpack of " + target.getDisplayName().getString()), true);
             return 1;

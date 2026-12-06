@@ -52,14 +52,15 @@ public abstract class PlayerMixin extends LivingEntity {
     @Inject(at = @At(value = "TAIL"), method = "tick")
     private void abilityTick(CallbackInfo info) {
         if((Object)this instanceof Player player) {
-            if(AttachmentUtils.isWearingBackpack(player)) {
-                BackpackWrapper.tick(AttachmentUtils.getWearingBackpack(player), player, false);
+            ItemStack backpack = AttachmentUtils.getWearingBackpack(player);
+            if(!backpack.isEmpty()) {
+                BackpackWrapper.tick(backpack, player, false);
             }
-            if(TravelersBackpackConfig.serverSpec.isLoaded() && TravelersBackpackConfig.SERVER.backpackAbilities.enableBackpackAbilities.get() && BackpackAbilities.isOnList(BackpackAbilities.ITEM_ABILITIES_LIST, AttachmentUtils.getWearingBackpack(player))) {
-                if(!checkAbilitiesForRemoval && BackpackAbilities.isOnList(BackpackAbilities.ITEM_ABILITIES_REMOVAL_LIST, AttachmentUtils.getWearingBackpack(player)))
+            if(TravelersBackpackConfig.serverSpec.isLoaded() && TravelersBackpackConfig.SERVER.backpackAbilities.enableBackpackAbilities.get() && BackpackAbilities.isOnList(BackpackAbilities.ITEM_ABILITIES_LIST, backpack)) {
+                if(!checkAbilitiesForRemoval && BackpackAbilities.isOnList(BackpackAbilities.ITEM_ABILITIES_REMOVAL_LIST, backpack))
                     checkAbilitiesForRemoval = true;
             }
-            if(checkAbilitiesForRemoval && !player.level().isClientSide() && (!AttachmentUtils.isWearingBackpack(player) || (TravelersBackpackConfig.serverSpec.isLoaded() && !TravelersBackpackConfig.SERVER.backpackAbilities.enableBackpackAbilities.get()))) {
+            if(checkAbilitiesForRemoval && !player.level().isClientSide() && (backpack.isEmpty() || (TravelersBackpackConfig.serverSpec.isLoaded() && !TravelersBackpackConfig.SERVER.backpackAbilities.enableBackpackAbilities.get()))) {
                 ServerActions.runAbilitiesRemoval(player);
                 checkAbilitiesForRemoval = false;
             }

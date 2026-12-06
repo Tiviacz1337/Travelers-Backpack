@@ -93,10 +93,10 @@ public class ScreenRenderHandler {
 
             if(!TravelersBackpackConfig.CLIENT.showBackpackIconInInventory.get()) return;
 
-            if(AttachmentUtils.isWearingBackpack(player)) {
+            ItemStack backpack = AttachmentUtils.getWearingBackpack(player);
+            if(!backpack.isEmpty()) {
                 if(TravelersBackpack.enableIntegration()) return;
 
-                ItemStack backpack = AttachmentUtils.getWearingBackpack(player);
                 if(highlighted) {
                     RenderHelper.renderSlotHighlightBack(guiGraphics, screen.leftPos + 77, screen.topPos + 62 - 18);
                 }
