@@ -670,7 +670,7 @@ public class BackpackWrapper {
 
                 //Menu and screen updates
                 if(!getPlayersUsing().isEmpty()) {
-                    getUpgradeManager().detectedChange(previousStack, slot);
+                    getUpgradeManager().detectedChange();
                 }
 
                 updateMinimalTickInterval(StacksHandlerUtils.getStackInSlot(this, slot));

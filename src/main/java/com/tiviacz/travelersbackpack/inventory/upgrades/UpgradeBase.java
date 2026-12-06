@@ -15,6 +15,9 @@ public abstract class UpgradeBase<T> implements IUpgrade<T> {
     public int dataHolderSlot;
     public Point openTabSize;
 
+    public boolean lastTabOpened;
+    public boolean lastTagSelector;
+
     public UpgradeBase(UpgradeManager manager, int dataHolderSlot, Point openTabSize) {
         this.upgradeManager = manager;
         this.dataHolderSlot = dataHolderSlot;

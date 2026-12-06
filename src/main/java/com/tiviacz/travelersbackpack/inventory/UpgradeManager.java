@@ -2,7 +2,7 @@ package com.tiviacz.travelersbackpack.inventory;
 
 import com.google.common.collect.BiMap;
 import com.google.common.collect.HashBiMap;
-import com.tiviacz.travelersbackpack.init.ModDataComponents;
+import com.tiviacz.travelersbackpack.inventory.upgrades.FilterUpgradeBase;
 import com.tiviacz.travelersbackpack.inventory.upgrades.IEnable;
 import com.tiviacz.travelersbackpack.inventory.upgrades.ITickableUpgrade;
 import com.tiviacz.travelersbackpack.inventory.upgrades.UpgradeBase;
@@ -83,50 +83,41 @@ public class UpgradeManager {
         }
     }
 
-    public void detectedChange(ItemStack previousStack, int slot) {
-        boolean updatePosition = false;
-
-        //Sync upgrades with upgrade slots
+    public void detectedChange() {
         boolean needsUpdate = updateUpgrades();
 
-        //Update if tab changed status
-        boolean changedTabStatus = getTabStatus(previousStack) != getTabStatus(StacksHandlerUtils.getStackInSlot(getUpgradesHandler(), slot));
-        boolean isTagSelector = isTagSelector(StacksHandlerUtils.getStackInSlot(getUpgradesHandler(), slot), previousStack);
-
-        //Update if tab changed status
-        if(changedTabStatus || isTagSelector) {
-            if(!needsUpdate && changedTabStatus) {
-                updatePosition = true;
-            }
+        //Tag selector changes slot count
+        if(updateTagSelectors()) {
             needsUpdate = true;
         }
 
+        //Only update slots position
+        List<Integer> changedTabs = updateTabs();
+
+        if(!needsUpdate && changedTabs.isEmpty()) {
+            return;
+        }
+
         //Update menu and screen
-        if(needsUpdate) {
-            if(!getWrapper().getPlayersUsing().isEmpty()) {
-                getWrapper().getPlayersUsing().stream().filter(player -> !player.level().isClientSide()).forEach(player -> player.containerMenu.broadcastChanges());
-            }
-            if(!updatePosition) {
-                getWrapper().requestMenuAndScreenUpdate();
-            } else {
-                getWrapper().requestMenuAndScreenUpdate(slot);
-            }
+        if(!getWrapper().getPlayersUsing().isEmpty()) {
+            getWrapper().getPlayersUsing().stream().filter(player -> !player.level().isClientSide()).forEach(player -> player.containerMenu.broadcastChanges());
+        }
+        if(!needsUpdate && changedTabs.size() == 1) {
+            getWrapper().requestMenuAndScreenUpdate(changedTabs.getFirst());
+        } else {
+            getWrapper().requestMenuAndScreenUpdate();
         }
     }
 
-    //Matches active upgrades with items in upgrade slots
-    //Result depends only on current slots, not on the order of changes, so client and server always end up the same
     public boolean updateUpgrades() {
         boolean changed = false;
 
-        //Remove upgrades that are no longer in their slots
         for(int slot : new ArrayList<>(this.mappedUpgrades.keySet())) {
             if(isUpgradeInvalid(slot) && invalidateUpgrade(slot)) {
                 changed = true;
             }
         }
 
-        //Remove upgrades without slot
         for(UpgradeBase<?> upgrade : new ArrayList<>(this.upgrades)) {
             if(!this.mappedUpgrades.containsValue(Optional.of(upgrade))) {
                 upgrade.remove();
@@ -135,13 +126,36 @@ public class UpgradeManager {
             }
         }
 
-        //Add upgrades from slots
         for(int slot = 0; slot < getUpgradesHandler().size(); slot++) {
             if(!this.mappedUpgrades.containsKey(slot) && applyUpgrade(slot)) {
                 changed = true;
             }
         }
         return changed;
+    }
+
+    public boolean updateTagSelectors() {
+        boolean changed = false;
+        for(UpgradeBase<?> upgrade : this.upgrades) {
+            boolean tagSelector = isTagSelector(upgrade);
+            if(upgrade.lastTagSelector != tagSelector) {
+                upgrade.lastTagSelector = tagSelector;
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    public List<Integer> updateTabs() {
+        List<Integer> changedTabs = new ArrayList<>();
+        for(UpgradeBase<?> upgrade : this.upgrades) {
+            boolean tabOpened = upgrade.isTabOpened();
+            if(upgrade.lastTabOpened != tabOpened) {
+                upgrade.lastTabOpened = tabOpened;
+                changedTabs.add(upgrade.getDataHolderSlot());
+            }
+        }
+        return changedTabs;
     }
 
     public boolean isUpgradeInvalid(int slot) {
@@ -162,6 +176,8 @@ public class UpgradeManager {
         if(upgradeStack.getItem() instanceof UpgradeItem upgradeItem) {
             if(canAddUpgrade(upgradeItem)) {
                 upgradeItem.getUpgrade().apply(this, slot, upgradeStack).ifPresent(upgrade -> {
+                    upgrade.lastTabOpened = upgrade.isTabOpened();
+                    upgrade.lastTagSelector = isTagSelector(upgrade);
                     this.upgrades.add(upgrade);
                     this.mappedUpgrades.put(slot, Optional.of(upgrade));
                     atomic.set(true);
@@ -171,16 +187,8 @@ public class UpgradeManager {
         return atomic.get();
     }
 
-    public boolean getTabStatus(ItemStack stack) {
-        return stack.getOrDefault(ModDataComponents.TAB_OPEN, false);
-    }
-
-    public boolean isTagSelector(ItemStack current, ItemStack tracker) {
-        return isTagSelector(current) ^ isTagSelector(tracker);
-    }
-
-    public boolean isTagSelector(ItemStack stack) {
-        return stack.getOrDefault(ModDataComponents.FILTER_SETTINGS, List.of(1, 0, 1)).get(1) == 2;
+    public boolean isTagSelector(UpgradeBase<?> upgrade) {
+        return upgrade instanceof FilterUpgradeBase<?, ?> filterUpgrade && filterUpgrade.isTagSelector();
     }
 
     public boolean hasTickingUpgrade() {
