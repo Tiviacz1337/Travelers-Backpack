@@ -124,10 +124,10 @@ public class NeoForgeClientEventHandler {
 
         if(!TravelersBackpackConfig.CLIENT.showBackpackIconInInventory.get()) return;
 
-        if(mc.screen instanceof InventoryScreen screen && AttachmentUtils.isWearingBackpack(player)) {
+        ItemStack backpack = AttachmentUtils.getWearingBackpack(player);
+        if(mc.screen instanceof InventoryScreen screen && !backpack.isEmpty()) {
             if(TravelersBackpack.enableIntegration()) return;
 
-            ItemStack backpack = AttachmentUtils.getWearingBackpack(player);
             if(event.getMouseX() >= screen.getGuiLeft() + 77 && event.getMouseX() < screen.getGuiLeft() + 77 + 16 && event.getMouseY() >= screen.getGuiTop() + 62 - 18 && event.getMouseY() < screen.getGuiTop() + 62 - 18 + 16) {
                 renderSlotHighlightBack(guiGraphics, screen.getGuiLeft() + 77, screen.getGuiTop() + 62 - 18);
             }
@@ -217,12 +217,13 @@ public class NeoForgeClientEventHandler {
         Player player = mc.player;
         if(player == null) return;
 
-        if(AttachmentUtils.isWearingBackpack(player)) {
+        ItemStack backpack = AttachmentUtils.getWearingBackpack(player);
+        if(!backpack.isEmpty()) {
             while(ModClientEventHandler.OPEN_BACKPACK.consumeClick()) {
                 ServerboundActionTagPacket.create(ServerboundActionTagPacket.OPEN_SCREEN);
             }
             while(ModClientEventHandler.ABILITY.consumeClick()) {
-                if(BackpackAbilities.ALLOWED_ABILITIES.contains(AttachmentUtils.getWearingBackpack(player).getItem())) {
+                if(BackpackAbilities.ALLOWED_ABILITIES.contains(backpack.getItem())) {
                     boolean ability = AttachmentUtils.getBackpackWrapperArtificial(player).isAbilityEnabled();
                     ServerboundActionTagPacket.create(ServerboundActionTagPacket.ABILITY_SLIDER, !ability);
                     player.sendOverlayMessage(Component.translatable(ability ? "screen.travelersbackpack.ability_disabled" : "screen.travelersbackpack.ability_enabled"));

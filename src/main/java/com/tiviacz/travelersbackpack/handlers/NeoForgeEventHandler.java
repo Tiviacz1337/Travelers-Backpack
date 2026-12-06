@@ -123,9 +123,10 @@ public class NeoForgeEventHandler {
 
         //Quick Unequip
         if(TravelersBackpackConfig.SERVER.backpackSettings.rightClickUnequip.get() && !TravelersBackpack.enableIntegration()) {
-            if(AttachmentUtils.isWearingBackpack(player)) {
+            ItemStack wearingBackpack = AttachmentUtils.getWearingBackpack(player);
+            if(!wearingBackpack.isEmpty()) {
                 if(player.isShiftKeyDown() && hand == InteractionHand.MAIN_HAND && player.getMainHandItem().isEmpty()) {
-                    ItemStack backpackStack = AttachmentUtils.getWearingBackpack(player).copy();
+                    ItemStack backpackStack = wearingBackpack.copy();
                     UseOnContext context = new UseOnContext(level, player, hand, backpackStack, event.getHitVec());
                     boolean quickPickupFlag = level.getBlockState(pos).getBlock() instanceof TravelersBackpackBlock;
 
@@ -362,12 +363,13 @@ public class NeoForgeEventHandler {
     public static void onPlayerDrops(LivingDropsEvent event) {
         if(event.getEntity() instanceof Player player) {
             //Use different placing logic if no integration is loaded
-            if(AttachmentUtils.isWearingBackpack(player)) {
+            ItemStack stack = AttachmentUtils.getWearingBackpack(player);
+            if(!stack.isEmpty()) {
                 //If integration loaded - just remove backpack from component, rest is handled by integration
                 if(TravelersBackpack.enableIntegration()) {
                     //Create backup
                     if(!player.level().isClientSide())
-                        BackpackManager.addBackpack((ServerPlayer)player, AttachmentUtils.getWearingBackpack(player));
+                        BackpackManager.addBackpack((ServerPlayer)player, stack);
                     return;
                 }
 
@@ -376,8 +378,6 @@ public class NeoForgeEventHandler {
                 if(player.level() instanceof ServerLevel serverLevel) {
                     if(serverLevel.getGameRules().get(GameRules.KEEP_INVENTORY)) return;
                 }
-
-                ItemStack stack = AttachmentUtils.getWearingBackpack(player);
 
                 if(BackpackDeathHelper.onPlayerDrops(player.level(), player, stack)) {
                     if(player.level().isClientSide()) return;
@@ -410,11 +410,7 @@ public class NeoForgeEventHandler {
 
     @SubscribeEvent
     public static void playerChangeDimension(PlayerEvent.PlayerChangedDimensionEvent event) {
-        //#TODO get rid of level and player instance in the future
-        //Refresh player and world instance
-        AttachmentUtils.getAttachment(event.getEntity()).ifPresent(attachment -> attachment.equipBackpack(attachment.getBackpack()));
-
-        //AttachmentUtils.synchronise(event.getEntity());
+        AttachmentUtils.synchronise(event.getEntity());
     }
 
     @SubscribeEvent
@@ -484,14 +480,15 @@ public class NeoForgeEventHandler {
 
     @SubscribeEvent
     public static void playerTick(PlayerTickEvent.Post event) {
-        if(AttachmentUtils.isWearingBackpack(event.getEntity())) {
-            BackpackWrapper.tick(AttachmentUtils.getWearingBackpack(event.getEntity()), event.getEntity(), false);
+        ItemStack backpack = AttachmentUtils.getWearingBackpack(event.getEntity());
+        if(!backpack.isEmpty()) {
+            BackpackWrapper.tick(backpack, event.getEntity(), false);
         }
-        if(TravelersBackpackConfig.SERVER.backpackAbilities.enableBackpackAbilities.get() && BackpackAbilities.isOnList(BackpackAbilities.ITEM_ABILITIES_LIST, AttachmentUtils.getWearingBackpack(event.getEntity()))) {
-            if(!checkAbilitiesForRemoval && BackpackAbilities.isOnList(BackpackAbilities.ITEM_ABILITIES_REMOVAL_LIST, AttachmentUtils.getWearingBackpack(event.getEntity())))
+        if(TravelersBackpackConfig.SERVER.backpackAbilities.enableBackpackAbilities.get() && BackpackAbilities.isOnList(BackpackAbilities.ITEM_ABILITIES_LIST, backpack)) {
+            if(!checkAbilitiesForRemoval && BackpackAbilities.isOnList(BackpackAbilities.ITEM_ABILITIES_REMOVAL_LIST, backpack))
                 checkAbilitiesForRemoval = true;
         }
-        if(checkAbilitiesForRemoval && !event.getEntity().level().isClientSide() && (!AttachmentUtils.isWearingBackpack(event.getEntity()) || !TravelersBackpackConfig.SERVER.backpackAbilities.enableBackpackAbilities.get())) {
+        if(checkAbilitiesForRemoval && !event.getEntity().level().isClientSide() && (backpack.isEmpty() || !TravelersBackpackConfig.SERVER.backpackAbilities.enableBackpackAbilities.get())) {
             runAbilitiesRemoval(event.getEntity());
             checkAbilitiesForRemoval = false;
         }

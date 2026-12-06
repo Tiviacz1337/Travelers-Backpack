@@ -232,8 +232,11 @@ public class ModClientEventHandler {
     public static void registerOverlay(final RegisterGuiLayersEvent evt) {
         evt.registerBelow(VanillaGuiLayers.HOTBAR, Identifier.fromNamespaceAndPath(TravelersBackpack.MODID, "overlay"), (pGuiGraphicsExtractor, pPartialTick) -> {
             Minecraft mc = Minecraft.getInstance();
-            if(TravelersBackpackConfig.CLIENT.overlay.enableOverlay.get() && !mc.options.hideGui && AttachmentUtils.isWearingBackpack(mc.player) && mc.gameMode.getPlayerMode() != GameType.SPECTATOR) {
-                HudOverlay.renderOverlay(AttachmentUtils.getWearingBackpack(mc.player), mc, pGuiGraphicsExtractor);
+            if(TravelersBackpackConfig.CLIENT.overlay.enableOverlay.get() && !mc.options.hideGui) {
+                ItemStack backpack = AttachmentUtils.getWearingBackpack(mc.player);
+                if(!backpack.isEmpty() && mc.gameMode.getPlayerMode() != GameType.SPECTATOR) {
+                    HudOverlay.renderOverlay(backpack, mc, pGuiGraphicsExtractor);
+                }
             }
         });
     }
