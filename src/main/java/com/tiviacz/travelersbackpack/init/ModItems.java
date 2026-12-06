@@ -188,7 +188,7 @@ public class ModItems {
                 ModItems.IRON_GOLEM_TRAVELERS_BACKPACK.get());
 
         event.registerItem(Capabilities.Fluid.ITEM, (stack, context) -> {
-                    BackpackWrapper wrapper = BackpackWrapper.fromStack(stack);
+                    BackpackWrapper wrapper = BackpackWrapper.fromStackFluidAccess(stack);
                     if(wrapper.getUpgradeManager().getUpgrade(TanksUpgrade.class).isPresent()) {
                         return new ItemFluidTankWrapper(context, wrapper.getUpgradeManager().getUpgrade(TanksUpgrade.class).get());
                     }
