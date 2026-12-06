@@ -1,6 +1,7 @@
 package com.tiviacz.travelersbackpack.common;
 
 import com.google.common.collect.ArrayListMultimap;
+import com.google.common.collect.ImmutableListMultimap;
 import com.google.common.collect.Multimap;
 import com.tiviacz.travelersbackpack.TravelersBackpack;
 import com.tiviacz.travelersbackpack.blockentity.BackpackBlockEntity;
@@ -728,9 +729,10 @@ public class BackpackAbilities {
         return BACKPACK_EFFECTS;
     }
 
-    public static final List<Item> ALLOWED_ABILITIES = new ArrayList<>();
-    public static final Multimap<Item, BackpackEffect> BACKPACK_EFFECTS = ArrayListMultimap.create();
-    public static final Map<Item, Cooldown> COOLDOWNS = new HashMap<>();
+    //Replaced on config reload (#1653)
+    public static List<Item> ALLOWED_ABILITIES = List.of();
+    public static Multimap<Item, BackpackEffect> BACKPACK_EFFECTS = ImmutableListMultimap.of();
+    public static Map<Item, Cooldown> COOLDOWNS = Map.of();
 
     //All equipped backpack abilities
     public static List<Item> ITEM_ABILITIES_LIST = new ArrayList<>(List.of(

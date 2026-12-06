@@ -11,12 +11,11 @@ import net.minecraft.world.item.*;
 import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 import org.jetbrains.annotations.NotNull;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class ToolSlotItemHandler extends ResourceHandlerSlot {
     private final BackpackWrapper wrapper;
-    public static final List<Item> TOOL_SLOTS_ACCEPTABLE_ITEMS = new ArrayList<>();
+    public static List<Item> TOOL_SLOTS_ACCEPTABLE_ITEMS = List.of();
 
     public ToolSlotItemHandler(BackpackWrapper wrapper, int index, int xPosition, int yPosition) {
         super(wrapper.getTools(), (slot, resource, count) -> wrapper.getTools().set(slot, resource, count), index, xPosition, yPosition);

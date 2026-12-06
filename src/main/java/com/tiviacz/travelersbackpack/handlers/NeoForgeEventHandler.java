@@ -446,10 +446,11 @@ public class NeoForgeEventHandler {
             if(event.getEntity().getItemBySlot(EquipmentSlot.CHEST).isEmpty() && !event.getEntity().isBaby() && Reference.ALLOWED_TYPE_ENTRIES.contains(event.getEntity().getType())) {
                 if(event.getLevel().getRandom().nextFloat() < TravelersBackpackConfig.SERVER.world.chance.get()) {
                     boolean isNether = event.getEntity().getType() == EntityType.PIGLIN || event.getEntity().getType() == EntityType.WITHER_SKELETON;
+                    List<Item> entries = isNether ? ModItems.COMPATIBLE_NETHER_BACKPACK_ENTRIES : ModItems.COMPATIBLE_OVERWORLD_BACKPACK_ENTRIES;
+                    if(entries.isEmpty()) return;
+
                     RandomSource rand = event.getLevel().getRandom();
-                    ItemStack backpack = isNether ?
-                            ModItems.COMPATIBLE_NETHER_BACKPACK_ENTRIES.get(rand.nextIntBetweenInclusive(0, ModItems.COMPATIBLE_NETHER_BACKPACK_ENTRIES.size() - 1)).getDefaultInstance() :
-                            ModItems.COMPATIBLE_OVERWORLD_BACKPACK_ENTRIES.get(rand.nextIntBetweenInclusive(0, ModItems.COMPATIBLE_OVERWORLD_BACKPACK_ENTRIES.size() - 1)).getDefaultInstance();
+                    ItemStack backpack = entries.get(rand.nextIntBetweenInclusive(0, entries.size() - 1)).getDefaultInstance();
 
                     backpack.set(ModDataComponents.SLEEPING_BAG_COLOR, DyeColor.values()[rand.nextIntBetweenInclusive(0, DyeColor.values().length - 1)].getId());
                     boolean flag = false;

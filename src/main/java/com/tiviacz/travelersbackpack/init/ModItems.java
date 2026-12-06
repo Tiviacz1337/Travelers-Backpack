@@ -23,7 +23,6 @@ import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -133,8 +132,8 @@ public class ModItems {
                     .sized(0.25F, 0.25F).clientTrackingRange(6).updateInterval(20)
                     .build(ResourceKey.create(Registries.ENTITY_TYPE, Identifier.fromNamespaceAndPath(TravelersBackpack.MODID, "backpack"))));
 
-    public static final List<Item> COMPATIBLE_OVERWORLD_BACKPACK_ENTRIES = new ArrayList<>();
-    public static final List<Item> COMPATIBLE_NETHER_BACKPACK_ENTRIES = new ArrayList<>();
+    public static List<Item> COMPATIBLE_OVERWORLD_BACKPACK_ENTRIES = List.of();
+    public static List<Item> COMPATIBLE_NETHER_BACKPACK_ENTRIES = List.of();
 
     public static void registerCapability(RegisterCapabilitiesEvent event) {
         event.registerItem(Capabilities.Item.ITEM, (stack, access) -> new BackpackItemAccess(access, BackpackWrapper.fromStack(stack), ModDataComponents.BACKPACK_CONTAINER.get()),

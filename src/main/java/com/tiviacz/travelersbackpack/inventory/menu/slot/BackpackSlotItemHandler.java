@@ -9,11 +9,10 @@ import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.transfer.item.ItemStacksResourceHandler;
 import net.neoforged.neoforge.transfer.item.ResourceHandlerSlot;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class BackpackSlotItemHandler extends ResourceHandlerSlot {
-    public static final List<Item> BLACKLISTED_ITEMS = new ArrayList<>();
+    public static List<Item> BLACKLISTED_ITEMS = List.of();
     private final int containerIndex;
 
     public BackpackSlotItemHandler(ItemStacksResourceHandler handler, int index, int xPosition, int yPosition) {

@@ -1,5 +1,7 @@
 package com.tiviacz.travelersbackpack.config;
 
+import com.google.common.collect.ArrayListMultimap;
+import com.google.common.collect.ImmutableListMultimap;
 import com.google.common.collect.Multimap;
 import com.tiviacz.travelersbackpack.TravelersBackpack;
 import com.tiviacz.travelersbackpack.init.ModItems;
@@ -675,34 +677,54 @@ public class TravelersBackpackConfig {
             }
 
             //Container
-            loadItemsFromConfig(TravelersBackpackConfig.SERVER.backpackSettings.toolSlotsAcceptableItems.get(), ToolSlotItemHandler.TOOL_SLOTS_ACCEPTABLE_ITEMS);
-            loadItemsFromConfig(TravelersBackpackConfig.SERVER.backpackSettings.blacklistedItems.get(), BackpackSlotItemHandler.BLACKLISTED_ITEMS);
+            List<Item> toolSlotsAcceptableItems = new ArrayList<>();
+            List<Item> blacklistedItems = new ArrayList<>();
+            loadItemsFromConfig(TravelersBackpackConfig.SERVER.backpackSettings.toolSlotsAcceptableItems.get(), toolSlotsAcceptableItems);
+            loadItemsFromConfig(TravelersBackpackConfig.SERVER.backpackSettings.blacklistedItems.get(), blacklistedItems);
 
             //Spawns
-            loadItemsFromConfig(TravelersBackpackConfig.SERVER.world.overworldBackpacks.get(), ModItems.COMPATIBLE_OVERWORLD_BACKPACK_ENTRIES);
-            loadItemsFromConfig(TravelersBackpackConfig.SERVER.world.netherBackpacks.get(), ModItems.COMPATIBLE_NETHER_BACKPACK_ENTRIES);
+            List<Item> overworldBackpacks = new ArrayList<>();
+            List<Item> netherBackpacks = new ArrayList<>();
+            loadItemsFromConfig(TravelersBackpackConfig.SERVER.world.overworldBackpacks.get(), overworldBackpacks);
+            loadItemsFromConfig(TravelersBackpackConfig.SERVER.world.netherBackpacks.get(), netherBackpacks);
 
             //Abilities
-            loadItemsFromConfig(TravelersBackpackConfig.SERVER.backpackAbilities.allowedAbilities.get(), com.tiviacz.travelersbackpack.common.BackpackAbilities.ALLOWED_ABILITIES);
+            List<Item> allowedAbilities = new ArrayList<>();
+            loadItemsFromConfig(TravelersBackpackConfig.SERVER.backpackAbilities.allowedAbilities.get(), allowedAbilities);
 
             //Entities
-            loadEntityTypesFromConfig(Reference.ALLOWED_TYPE_ENTRIES, TravelersBackpackConfig.SERVER.world.possibleOverworldEntityTypes.get(), TravelersBackpackConfig.SERVER.world.possibleNetherEntityTypes.get());
+            List<EntityType> allowedTypeEntries = new ArrayList<>();
+            loadEntityTypesFromConfig(allowedTypeEntries, TravelersBackpackConfig.SERVER.world.possibleOverworldEntityTypes.get(), TravelersBackpackConfig.SERVER.world.possibleNetherEntityTypes.get());
 
             //Backpack Effects
-            loadBackpackEffectsFromConfig(TravelersBackpackConfig.SERVER.backpackAbilities.backpackEffects.get(), com.tiviacz.travelersbackpack.common.BackpackAbilities.BACKPACK_EFFECTS);
+            Multimap<Item, BackpackEffect> backpackEffects = ArrayListMultimap.create();
+            loadBackpackEffectsFromConfig(TravelersBackpackConfig.SERVER.backpackAbilities.backpackEffects.get(), backpackEffects);
 
             //Update allowed abilities if added effect
-            com.tiviacz.travelersbackpack.common.BackpackAbilities.getBackpackEffects().entries().stream().forEach(entry -> {
-                if(!com.tiviacz.travelersbackpack.common.BackpackAbilities.ALLOWED_ABILITIES.contains(entry.getKey())) {
-                    com.tiviacz.travelersbackpack.common.BackpackAbilities.ALLOWED_ABILITIES.add(entry.getKey());
+            List<Item> itemAbilities = new ArrayList<>(com.tiviacz.travelersbackpack.common.BackpackAbilities.ITEM_ABILITIES_LIST);
+            backpackEffects.entries().stream().forEach(entry -> {
+                if(!allowedAbilities.contains(entry.getKey())) {
+                    allowedAbilities.add(entry.getKey());
                 }
-                if(!com.tiviacz.travelersbackpack.common.BackpackAbilities.ITEM_ABILITIES_LIST.contains(entry.getKey())) {
-                    com.tiviacz.travelersbackpack.common.BackpackAbilities.ITEM_ABILITIES_LIST.add(entry.getKey());
+                if(!itemAbilities.contains(entry.getKey())) {
+                    itemAbilities.add(entry.getKey());
                 }
             });
 
             //Cooldowns
-            loadCooldownsFromConfig(TravelersBackpackConfig.SERVER.backpackAbilities.cooldowns.get(), com.tiviacz.travelersbackpack.common.BackpackAbilities.COOLDOWNS);
+            Map<Item, Cooldown> cooldowns = new HashMap<>();
+            loadCooldownsFromConfig(TravelersBackpackConfig.SERVER.backpackAbilities.cooldowns.get(), cooldowns);
+
+            //Replace lists (#1653)
+            ToolSlotItemHandler.TOOL_SLOTS_ACCEPTABLE_ITEMS = List.copyOf(toolSlotsAcceptableItems);
+            BackpackSlotItemHandler.BLACKLISTED_ITEMS = List.copyOf(blacklistedItems);
+            ModItems.COMPATIBLE_OVERWORLD_BACKPACK_ENTRIES = List.copyOf(overworldBackpacks);
+            ModItems.COMPATIBLE_NETHER_BACKPACK_ENTRIES = List.copyOf(netherBackpacks);
+            Reference.ALLOWED_TYPE_ENTRIES = List.copyOf(allowedTypeEntries);
+            com.tiviacz.travelersbackpack.common.BackpackAbilities.ALLOWED_ABILITIES = List.copyOf(allowedAbilities);
+            com.tiviacz.travelersbackpack.common.BackpackAbilities.ITEM_ABILITIES_LIST = List.copyOf(itemAbilities);
+            com.tiviacz.travelersbackpack.common.BackpackAbilities.BACKPACK_EFFECTS = ImmutableListMultimap.copyOf(backpackEffects);
+            com.tiviacz.travelersbackpack.common.BackpackAbilities.COOLDOWNS = Map.copyOf(cooldowns);
         }
     }
 
