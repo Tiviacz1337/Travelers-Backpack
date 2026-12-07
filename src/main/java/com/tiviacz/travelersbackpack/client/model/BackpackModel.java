@@ -12,11 +12,9 @@ import net.minecraft.world.item.ItemStack;
 
 public class BackpackModel extends BackpackModelPart {
     public final SupporterBadgeModel supporterBadgeModel;
-    private final ItemModelResolver resolver;
 
     public BackpackModel() {
         this.supporterBadgeModel = new SupporterBadgeModel();
-        this.resolver = Minecraft.getInstance().getItemModelResolver();
     }
 
     public void render(PoseStack poseStack, int packedLightIn, SubmitNodeCollector collector, StackModelPart tools, ItemStack stack) {
@@ -31,6 +29,7 @@ public class BackpackModel extends BackpackModelPart {
         poseStack.scale(1.03F, 1.03F, 1.03F);
 
         if(!stack.isEmpty()) {
+            ItemModelResolver resolver = Minecraft.getInstance().getItemModelResolver();
             ItemStackRenderState backpackRenderState = new ItemStackRenderState();
             resolver.updateForTopItem(backpackRenderState, stack, ItemDisplayContext.NONE, null, null, 0);
             backpackRenderState.submit(poseStack, collector, packedLightIn, OverlayTexture.NO_OVERLAY, 0);
