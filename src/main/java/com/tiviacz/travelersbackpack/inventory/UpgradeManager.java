@@ -86,7 +86,16 @@ public class UpgradeManager {
 
     public void detectedChange(ItemStackHandler tracker, int slot) {
         boolean updatePosition = false;
-        boolean needsUpdate = applyUpgrade(slot);
+        boolean needsUpdate = false;
+
+        //Upgrade swapped directly for a different one - remove the old one first
+        if(isUpgradeReplaced(slot)) {
+            needsUpdate = this.invalidateUpgrade(slot);
+        }
+
+        if(applyUpgrade(slot)) {
+            needsUpdate = true;
+        }
 
         //Update if tab changed status
         boolean changedTabStatus = getTabStatus(tracker.getStackInSlot(slot)) != getTabStatus(getUpgradesHandler().getStackInSlot(slot));
@@ -119,6 +128,15 @@ public class UpgradeManager {
                 getWrapper().requestMenuAndScreenUpdate(slot);
             }
         }
+    }
+
+    public boolean isUpgradeReplaced(int slot) {
+        Optional<UpgradeBase<?>> upgrade = this.mappedUpgrades.get(slot);
+        if(upgrade == null || upgrade.isEmpty()) {
+            return false;
+        }
+        ItemStack upgradeStack = getUpgradesHandler().getStackInSlot(slot);
+        return upgradeStack.getItem() instanceof UpgradeItem upgradeItem && !upgrade.get().getClass().equals(upgradeItem.getUpgradeClass());
     }
 
     public boolean applyUpgrade(int slot) {
