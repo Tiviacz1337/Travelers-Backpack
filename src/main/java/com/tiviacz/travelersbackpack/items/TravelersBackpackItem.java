@@ -518,7 +518,7 @@ public class TravelersBackpackItem extends BlockItem {
                     return LazyOptional.of(wrapper::getStorageForInputOutput).cast();
                 }
                 if(cap == ForgeCapabilities.FLUID_HANDLER_ITEM) {
-                    wrapper = BackpackWrapper.fromStack(stack);
+                    wrapper = BackpackWrapper.fromStackFluidAccess(stack);
                     if(wrapper.getUpgradeManager().getUpgrade(TanksUpgrade.class).isPresent()) {
                         FluidTankItemWrapper fluidItemWrapper = new FluidTankItemWrapper(stack, wrapper.getUpgradeManager().getUpgrade(TanksUpgrade.class).get());
                         return LazyOptional.of(() -> fluidItemWrapper).cast();
