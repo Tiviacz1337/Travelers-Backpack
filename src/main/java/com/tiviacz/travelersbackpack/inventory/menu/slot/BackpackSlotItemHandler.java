@@ -11,11 +11,10 @@ import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class BackpackSlotItemHandler extends SlotItemHandler {
-    public static final List<Item> BLACKLISTED_ITEMS = new ArrayList<>();
+    public static List<Item> BLACKLISTED_ITEMS = List.of();
 
     public BackpackSlotItemHandler(IItemHandler itemHandler, int index, int xPosition, int yPosition) {
         super(itemHandler, index, xPosition, yPosition);

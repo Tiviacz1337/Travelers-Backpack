@@ -19,7 +19,6 @@ import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -129,8 +128,8 @@ public class ModItems {
                     .sized(0.25F, 0.25F).clientTrackingRange(6).updateInterval(20).build("")
     );
 
-    public static final List<Item> COMPATIBLE_OVERWORLD_BACKPACK_ENTRIES = new ArrayList<>();
-    public static final List<Item> COMPATIBLE_NETHER_BACKPACK_ENTRIES = new ArrayList<>();
+    public static List<Item> COMPATIBLE_OVERWORLD_BACKPACK_ENTRIES = List.of();
+    public static List<Item> COMPATIBLE_NETHER_BACKPACK_ENTRIES = List.of();
 
     public static void registerCapability(RegisterCapabilitiesEvent event) {
         event.registerItem(Capabilities.ItemHandler.ITEM, (stack, context) -> BackpackWrapper.fromStack(stack).getStorageForInputOutput(),
