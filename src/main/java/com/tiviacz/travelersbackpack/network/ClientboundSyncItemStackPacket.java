@@ -1,6 +1,7 @@
 package com.tiviacz.travelersbackpack.network;
 
 import com.tiviacz.travelersbackpack.TravelersBackpack;
+import com.tiviacz.travelersbackpack.util.ItemStackUtils;
 import com.tiviacz.travelersbackpack.inventory.menu.BackpackBaseMenu;
 import com.tiviacz.travelersbackpack.inventory.menu.BackpackItemMenu;
 import net.minecraft.client.Minecraft;
@@ -22,7 +23,7 @@ public record ClientboundSyncItemStackPacket(int entityId, int slot, ItemStack i
             ByteBufCodecs.INT, ClientboundSyncItemStackPacket::entityId,
             ByteBufCodecs.INT, ClientboundSyncItemStackPacket::slot,
             ByteBufCodecs.fromCodec(ItemStack.SIMPLE_ITEM_CODEC), ClientboundSyncItemStackPacket::itemStackInstance,
-            ByteBufCodecs.fromCodecWithRegistries(DataComponentMap.CODEC), ClientboundSyncItemStackPacket::map,
+            ItemStackUtils.DATA_COMPONENT_MAP_STREAM_CODEC, ClientboundSyncItemStackPacket::map,
             ClientboundSyncItemStackPacket::new
     );
 
