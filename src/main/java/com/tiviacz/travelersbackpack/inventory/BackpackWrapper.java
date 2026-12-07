@@ -13,7 +13,6 @@ import com.tiviacz.travelersbackpack.init.ModDataComponents;
 import com.tiviacz.travelersbackpack.init.ModItems;
 import com.tiviacz.travelersbackpack.inventory.menu.AbstractBackpackMenu;
 import com.tiviacz.travelersbackpack.inventory.menu.BackpackBaseMenu;
-import com.tiviacz.travelersbackpack.inventory.menu.BackpackItemMenu;
 import com.tiviacz.travelersbackpack.inventory.menu.slot.BackpackSlotItemHandler;
 import com.tiviacz.travelersbackpack.inventory.menu.slot.ToolSlotItemHandler;
 import com.tiviacz.travelersbackpack.inventory.sorter.SortSelector;
@@ -852,11 +851,11 @@ public class BackpackWrapper {
     public static BackpackWrapper getBackpackWrapper(Player player, ItemStack backpack, int[] dataLoad) {
         //Callers already check if player is wearing the backpack
         if(!backpack.isEmpty()) {
-            if(player.containerMenu instanceof BackpackItemMenu menu && menu.getWrapper().getOpenContext().isEquipped()) {
+            if(player.containerMenu instanceof AbstractBackpackMenu menu && menu.getWrapper().getOpenContext().isEquipped()) {
                 return menu.getWrapper();
             } else {
                 for(Player otherPlayer : player.level().players()) {
-                    if(otherPlayer.containerMenu instanceof BackpackItemMenu menu && menu.getWrapper().isOwner(player) && menu.getWrapper().getOpenContext().isEquipped()) {
+                    if(otherPlayer.containerMenu instanceof AbstractBackpackMenu menu && menu.getWrapper().isOwner(player) && menu.getWrapper().getOpenContext().isEquipped()) {
                         return menu.getWrapper();
                     }
                 }
