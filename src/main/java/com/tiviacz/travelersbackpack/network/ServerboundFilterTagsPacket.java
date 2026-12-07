@@ -4,14 +4,18 @@ import com.tiviacz.travelersbackpack.init.ModDataHelper;
 import com.tiviacz.travelersbackpack.inventory.BackpackWrapper;
 import com.tiviacz.travelersbackpack.inventory.menu.BackpackBaseMenu;
 import com.tiviacz.travelersbackpack.inventory.upgrades.FilterUpgradeBase;
+import com.tiviacz.travelersbackpack.inventory.upgrades.UpgradeBase;
 import com.tiviacz.travelersbackpack.util.NbtHelper;
+import io.netty.handler.codec.DecoderException;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.network.NetworkEvent;
 
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.Supplier;
 
 public class ServerboundFilterTagsPacket {
@@ -25,37 +29,39 @@ public class ServerboundFilterTagsPacket {
 
     public static ServerboundFilterTagsPacket decode(FriendlyByteBuf buffer) {
         int slot = buffer.readInt();
-        List<String> tags = buffer.readList(FriendlyByteBuf::readUtf);
+        List<String> tags = buffer.readCollection(size -> {
+            if(size > 256) {
+                throw new DecoderException(size + " elements exceeded max size of: 256");
+            }
+            return new ArrayList<>(size);
+        }, buf -> buf.readUtf(256));
 
         return new ServerboundFilterTagsPacket(slot, tags);
     }
 
     public static void encode(ServerboundFilterTagsPacket message, FriendlyByteBuf buffer) {
         buffer.writeInt(message.slot);
-        buffer.writeCollection(message.tags, FriendlyByteBuf::writeUtf);
+        buffer.writeCollection(message.tags, (buf, tag) -> buf.writeUtf(tag, 256));
     }
 
     public static void handle(ServerboundFilterTagsPacket message, Supplier<NetworkEvent.Context> ctx) {
         ctx.get().enqueueWork(() -> {
-            Player player = ctx.get().getSender();
+            ServerPlayer player = ctx.get().getSender();
+            if(player == null || !(player.containerMenu instanceof BackpackBaseMenu menu)) return;
 
-            if(player instanceof ServerPlayer serverPlayer && serverPlayer.containerMenu instanceof BackpackBaseMenu menu) {
-                BackpackWrapper wrapper = menu.getWrapper();
-                if(!wrapper.getUpgrades().getStackInSlot(message.slot).isEmpty()) {
+            BackpackWrapper wrapper = menu.getWrapper();
+            if(message.slot < 0 || message.slot >= wrapper.getUpgrades().getSlots()) return;
 
-                    ItemStack upgradeStack = wrapper.getUpgrades().getStackInSlot(message.slot).copy();
-                    NbtHelper.set(upgradeStack, ModDataHelper.FILTER_TAGS, message.tags);
-                    wrapper.getUpgrades().setStackInSlot(message.slot, upgradeStack);
+            UpgradeBase<?> upgrade = wrapper.getUpgradeManager().mappedUpgrades.getOrDefault(message.slot, Optional.empty()).orElse(null);
+            if(!(upgrade instanceof FilterUpgradeBase<?, ?> filterUpgrade)) return;
 
-                    if(wrapper.getUpgradeManager().mappedUpgrades.get(message.slot).isPresent()) {
-                        if(wrapper.getUpgradeManager().mappedUpgrades.get(message.slot).get() instanceof FilterUpgradeBase<?, ?> filterUpgrade) {
-                            filterUpgrade.getFilterSettings().updateFilterTags(message.tags);
-                        }
-                    }
+            List<String> tags = message.tags.stream().filter(tag -> ResourceLocation.tryParse(tag) != null).distinct().toList();
 
-                    menu.getWrapper().saveHandler.run();
-                }
-            }
+            ItemStack upgradeStack = wrapper.getUpgrades().getStackInSlot(message.slot).copy();
+            NbtHelper.set(upgradeStack, ModDataHelper.FILTER_TAGS, tags);
+            wrapper.getUpgrades().setStackInSlot(message.slot, upgradeStack);
+
+            filterUpgrade.getFilterSettings().updateFilterTags(tags);
         });
         ctx.get().setPacketHandled(true);
     }

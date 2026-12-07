@@ -151,7 +151,7 @@ public class NeoForgeClientEventHandler {
             if(CapabilityUtils.getCapability(player).resolve().get().hasBackpack() && TravelersBackpack.enableIntegration()) {
                 if(event.getMouseX() >= screen.getGuiLeft() + 77 && event.getMouseX() < screen.getGuiLeft() + 77 + 16 && event.getMouseY() >= screen.getGuiTop() + 62 - 18 && event.getMouseY() < screen.getGuiTop() + 62 - 18 + 16) {
                     if(event.getButton() == GLFW.GLFW_MOUSE_BUTTON_1) {
-                        PacketDistributorHelper.sendToServer(new ServerboundRetrieveBackpackPacket(CapabilityUtils.getCapability(player).resolve().get().getBackpack().getItem().getDefaultInstance()));
+                        PacketDistributorHelper.sendToServer(new ServerboundRetrieveBackpackPacket(true));
                     }
                 }
             }
