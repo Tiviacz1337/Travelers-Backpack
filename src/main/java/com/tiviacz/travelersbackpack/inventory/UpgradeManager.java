@@ -88,7 +88,8 @@ public class UpgradeManager {
         boolean updatePosition = false;
         boolean needsUpdate = false;
 
-        //Upgrade swapped directly for a different one - remove the old one first
+        //Trinkets Fix if there's desync
+        //---
         if(isUpgradeReplaced(slot)) {
             needsUpdate = this.invalidateUpgrade(slot);
         }
@@ -96,6 +97,7 @@ public class UpgradeManager {
         if(applyUpgrade(slot)) {
             needsUpdate = true;
         }
+        //---
 
         //Update if tab changed status
         boolean changedTabStatus = getTabStatus(tracker.getStackInSlot(slot)) != getTabStatus(getUpgradesHandler().getStackInSlot(slot));
