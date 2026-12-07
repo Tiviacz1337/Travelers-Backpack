@@ -2,6 +2,7 @@ package com.tiviacz.travelersbackpack.network;
 
 import com.tiviacz.travelersbackpack.TravelersBackpack;
 import com.tiviacz.travelersbackpack.util.ItemStackUtils;
+import com.tiviacz.travelersbackpack.inventory.menu.AbstractBackpackMenu;
 import com.tiviacz.travelersbackpack.inventory.menu.BackpackItemMenu;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.Minecraft;
@@ -39,7 +40,7 @@ public record ClientboundSyncItemStackPacket(int entityId, int slot, Holder<Item
 
             //Sync clientside wrapper if integration enabled (Wrapper created on the fly)
             if(message.slot() == -1) {
-                if(player.containerMenu instanceof BackpackItemMenu menu) {
+                if(player.containerMenu instanceof AbstractBackpackMenu menu && menu.getWrapper().getOpenContext().isEquipped()) {
                     ItemStack oldStack = menu.getWrapper().getBackpackStack().copy();
                     oldStack.applyComponents(message.map());
                     menu.getWrapper().setBackpackStack(oldStack);
