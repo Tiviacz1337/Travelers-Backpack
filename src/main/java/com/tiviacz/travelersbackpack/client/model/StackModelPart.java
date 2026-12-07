@@ -16,12 +16,6 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class StackModelPart extends BackpackModelPart {
-    private final ItemModelResolver resolver;
-
-    public StackModelPart() {
-        this.resolver = Minecraft.getInstance().getItemModelResolver();
-    }
-
     public List<ItemStack> prepare(ItemStack stack) {
         if(stack.has(ModDataComponents.TOOLS_CONTAINER)) {
             return new ArrayList<>(stack.get(ModDataComponents.TOOLS_CONTAINER).nonEmptyItemCopyStream().toList());
@@ -39,6 +33,8 @@ public class StackModelPart extends BackpackModelPart {
 
     public void render(List<ItemStack> tools, PoseStack poseStack, SubmitNodeCollector collector, int pPackedLight, int pPackedOverlay) {
         if(tools.isEmpty()) return;
+
+        ItemModelResolver resolver = Minecraft.getInstance().getItemModelResolver();
 
         ItemStack toolUpper = tools.get(0);
         ItemStack toolLower = ItemStack.EMPTY;
