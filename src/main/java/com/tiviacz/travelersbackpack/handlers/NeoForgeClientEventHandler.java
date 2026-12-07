@@ -112,10 +112,10 @@ public class NeoForgeClientEventHandler {
 
         if(!TravelersBackpackConfig.CLIENT.showBackpackIconInInventory.get()) return;
 
-        if(mc.screen instanceof InventoryScreen screen && CapabilityUtils.isWearingBackpack(player)) {
+        ItemStack backpack = CapabilityUtils.getWearingBackpack(player);
+        if(mc.screen instanceof InventoryScreen screen && !backpack.isEmpty()) {
             if(TravelersBackpack.enableIntegration()) return;
 
-            ItemStack backpack = CapabilityUtils.getWearingBackpack(player);
             guiGraphics.renderItem(backpack, screen.getGuiLeft() + 77, screen.getGuiTop() + 62 - 18);
 
             if(event.getMouseX() >= screen.getGuiLeft() + 77 && event.getMouseX() < screen.getGuiLeft() + 77 + 16 && event.getMouseY() >= screen.getGuiTop() + 62 - 18 && event.getMouseY() < screen.getGuiTop() + 62 - 18 + 16) {
@@ -202,12 +202,13 @@ public class NeoForgeClientEventHandler {
         Player player = mc.player;
         if(player == null) return;
 
-        if(CapabilityUtils.isWearingBackpack(player)) {
+        ItemStack backpack = CapabilityUtils.getWearingBackpack(player);
+        if(!backpack.isEmpty()) {
             while(ModClientEventHandler.OPEN_BACKPACK.consumeClick()) {
                 ServerboundActionTagPacket.create(ServerboundActionTagPacket.OPEN_SCREEN);
             }
             while(ModClientEventHandler.ABILITY.consumeClick()) {
-                if(BackpackAbilities.ALLOWED_ABILITIES.contains(CapabilityUtils.getWearingBackpack(player).getItem())) {
+                if(BackpackAbilities.ALLOWED_ABILITIES.contains(backpack.getItem())) {
                     boolean ability = CapabilityUtils.getBackpackWrapperArtificial(player).isAbilityEnabled();
                     ServerboundActionTagPacket.create(ServerboundActionTagPacket.ABILITY_SLIDER, !ability);
                     player.displayClientMessage(Component.translatable(ability ? "screen.travelersbackpack.ability_disabled" : "screen.travelersbackpack.ability_enabled"), true);

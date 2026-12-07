@@ -61,8 +61,9 @@ public record ServerboundActionTagPacket(CompoundTag actionTag) {
                     ServerActions.modifyUpgradeTab(player, slot, open, packetType, fromMenu);
                 }
                 case OPEN_SCREEN -> {
-                    if(CapabilityUtils.isWearingBackpack(player)) {
-                        BackpackContainer.openBackpack(player, CapabilityUtils.getWearingBackpack(player), OpenContext.EQUIPPED);
+                    ItemStack backpack = CapabilityUtils.getWearingBackpack(player);
+                    if(!backpack.isEmpty()) {
+                        BackpackContainer.openBackpack(player, backpack, OpenContext.EQUIPPED);
                     }
                 }
                 case OPEN_BACKPACK -> {

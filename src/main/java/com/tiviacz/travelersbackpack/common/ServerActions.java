@@ -112,8 +112,12 @@ public class ServerActions {
 
     public static boolean swapBackpack(Player player) {
         Level level = player.level();
+        if(level.isClientSide) {
+            return false;
+        }
 
-        if(level.isClientSide || !CapabilityUtils.isWearingBackpack(player)) {
+        ItemStack wearingBackpack = CapabilityUtils.getWearingBackpack(player);
+        if(wearingBackpack.isEmpty()) {
             return false;
         }
 
@@ -121,7 +125,7 @@ public class ServerActions {
             player.closeContainer();
         }
 
-        ItemStack equippedBackpack = CapabilityUtils.getWearingBackpack(player).copy();
+        ItemStack equippedBackpack = wearingBackpack.copy();
         ItemStack newBackpack = player.getMainHandItem().copy();
 
         CapabilityUtils.getCapability(player).ifPresent(attachment -> {
@@ -196,8 +200,12 @@ public class ServerActions {
 
     public static boolean unequipBackpack(Player player) {
         Level level = player.level();
+        if(level.isClientSide) {
+            return false;
+        }
 
-        if(level.isClientSide || !CapabilityUtils.isWearingBackpack(player)) {
+        ItemStack wearingBackpack = CapabilityUtils.getWearingBackpack(player);
+        if(wearingBackpack.isEmpty()) {
             return false;
         }
 
@@ -205,7 +213,7 @@ public class ServerActions {
             player.closeContainer();
         }
 
-        ItemStack backpack = CapabilityUtils.getWearingBackpack(player).copy();
+        ItemStack backpack = wearingBackpack.copy();
 
         //Try to add to inventory
         int index = player.getInventory().getSlotWithRemainingSpace(backpack);

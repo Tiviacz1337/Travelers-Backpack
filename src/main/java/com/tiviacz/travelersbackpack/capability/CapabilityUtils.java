@@ -34,27 +34,25 @@ public class CapabilityUtils {
             }
             return false;
         }
-        if(getCapability(player).isPresent()) {
-            return getCapability(player).resolve().get().hasBackpack() && getCapability(player).resolve().get().getBackpack().getItem() instanceof TravelersBackpackItem;
-        }
-        return false;
+        return getCapability(player).resolve().map(ITravelersBackpack::hasBackpack).orElse(false);
     }
 
     public static ItemStack getWearingBackpack(Player player) {
         if(TravelersBackpack.enableIntegration()) {
-            return isWearingBackpack(player) ? CuriosApi.getCuriosInventory(player).resolve().get().findFirstCurio(t -> t.getItem() instanceof TravelersBackpackItem).get().stack() : ItemStack.EMPTY;
+            return CuriosApi.getCuriosInventory(player).resolve().flatMap(inventory -> inventory.findFirstCurio(t -> t.getItem() instanceof TravelersBackpackItem)).map(slotResult -> slotResult.stack()).orElse(ItemStack.EMPTY);
         }
-        return isWearingBackpack(player) ? getCapability(player).resolve().get().getBackpack() : ItemStack.EMPTY;
+        return getCapability(player).resolve().filter(ITravelersBackpack::hasBackpack).map(ITravelersBackpack::getBackpack).orElse(ItemStack.EMPTY);
     }
 
     public static void equipBackpack(Player player, ItemStack stack) {
-        if(getCapability(player).isPresent() && !isWearingBackpack(player)) {
-            getCapability(player).ifPresent(attachment -> attachment.equipBackpack(stack));
-            player.level().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 1.0F, (1.0F + (player.level().random.nextFloat() - player.level().random.nextFloat()) * 0.2F) * 0.7F);
-
-            //Sync
-            synchronise(player);
-        }
+        getCapability(player).ifPresent(attachment -> {
+            if(!isWearingBackpack(player)) { //Check integration
+                attachment.equipBackpack(stack);
+                if(attachment.hasBackpack()) {
+                    player.level().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 1.0F, (1.0F + (player.level().random.nextFloat() - player.level().random.nextFloat()) * 0.2F) * 0.7F);
+                }
+            }
+        });
     }
 
     @Nullable
@@ -70,10 +68,7 @@ public class CapabilityUtils {
             }
             return null;
         }
-        if(isWearingBackpack(player)) {
-            return CapabilityUtils.getCapability(player).map(ITravelersBackpack::getWrapper).orElse(null);
-        }
-        return null;
+        return getCapability(player).resolve().filter(ITravelersBackpack::hasBackpack).map(ITravelersBackpack::getWrapper).orElse(null);
     }
 
     //Artificial wrapper for actions that do not require loading items
@@ -97,14 +92,12 @@ public class CapabilityUtils {
     @Nullable
     public static BackpackWrapper getBackpackWrapper(Player player, int[] dataLoad) {
         if(TravelersBackpack.enableIntegration()) {
-            if(isWearingBackpack(player)) {
-                return BackpackWrapper.getBackpackWrapper(player, getWearingBackpack(player), dataLoad);
+            ItemStack backpack = getWearingBackpack(player);
+            if(!backpack.isEmpty()) {
+                return BackpackWrapper.getBackpackWrapper(player, backpack, dataLoad);
             }
             return null;
         }
-        if(isWearingBackpack(player)) {
-            return CapabilityUtils.getCapability(player).map(ITravelersBackpack::getWrapper).orElse(null);
-        }
-        return null;
+        return getCapability(player).resolve().filter(ITravelersBackpack::hasBackpack).map(ITravelersBackpack::getWrapper).orElse(null);
     }
 }

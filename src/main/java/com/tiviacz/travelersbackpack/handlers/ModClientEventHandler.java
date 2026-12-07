@@ -31,6 +31,7 @@ import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.GameType;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.*;
@@ -91,8 +92,11 @@ public class ModClientEventHandler {
     public static void registerOverlay(RegisterGuiOverlaysEvent evt) {
         evt.registerBelow(VanillaGuiOverlay.HOTBAR.id(), "travelers_backpack", (gui, poseStack, partialTick, width, height) -> {
             Minecraft mc = Minecraft.getInstance();
-            if(TravelersBackpackConfig.CLIENT.overlay.enableOverlay.get() && !mc.options.hideGui && CapabilityUtils.isWearingBackpack(mc.player) && mc.gameMode.getPlayerMode() != GameType.SPECTATOR) {
-                HudOverlay.renderOverlay(CapabilityUtils.getWearingBackpack(mc.player), mc, poseStack);
+            if(TravelersBackpackConfig.CLIENT.overlay.enableOverlay.get() && !mc.options.hideGui) {
+                ItemStack backpack = CapabilityUtils.getWearingBackpack(mc.player);
+                if(!backpack.isEmpty() && mc.gameMode.getPlayerMode() != GameType.SPECTATOR) {
+                    HudOverlay.renderOverlay(backpack, mc, poseStack);
+                }
             }
         });
     }

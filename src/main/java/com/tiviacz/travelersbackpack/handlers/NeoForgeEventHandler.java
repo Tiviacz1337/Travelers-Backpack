@@ -118,9 +118,10 @@ public class NeoForgeEventHandler {
 
         //Quick Unequip
         if(TravelersBackpackConfig.SERVER.backpackSettings.rightClickUnequip.get() && !TravelersBackpack.enableIntegration()) {
-            if(CapabilityUtils.isWearingBackpack(player)) {
+            ItemStack wearingBackpack = CapabilityUtils.getWearingBackpack(player);
+            if(!wearingBackpack.isEmpty()) {
                 if(player.isShiftKeyDown() && hand == InteractionHand.MAIN_HAND && player.getMainHandItem().isEmpty()) {
-                    ItemStack backpackStack = CapabilityUtils.getWearingBackpack(player).copy();
+                    ItemStack backpackStack = wearingBackpack.copy();
                     UseOnContext context = new UseOnContext(level, player, hand, backpackStack, event.getHitVec());
                     boolean quickPickupFlag = level.getBlockState(pos).getBlock() instanceof TravelersBackpackBlock;
 
@@ -350,20 +351,19 @@ public class NeoForgeEventHandler {
     public static void onPlayerDrops(LivingDropsEvent event) {
         if(event.getEntity() instanceof Player player) {
             //Use different placing logic if no integration is loaded
-            if(CapabilityUtils.isWearingBackpack(player)) {
+            ItemStack stack = CapabilityUtils.getWearingBackpack(player);
+            if(!stack.isEmpty()) {
                 //If integration loaded - just remove backpack from component, rest is handled by integration
                 if(TravelersBackpack.enableIntegration()) {
                     //Create backup
                     if(!player.level().isClientSide)
-                        BackpackManager.addBackpack((ServerPlayer)player, CapabilityUtils.getWearingBackpack(player));
+                        BackpackManager.addBackpack((ServerPlayer)player, stack);
                     return;
                 }
 
                 //Continue if no integration detected
                 //Keep backpack on with Keep Inventory game rule
                 if(player.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) return;
-
-                ItemStack stack = CapabilityUtils.getWearingBackpack(player);
 
                 if(BackpackDeathHelper.onPlayerDrops(player.level(), player, stack)) {
                     if(player.level().isClientSide) return;
@@ -477,14 +477,15 @@ public class NeoForgeEventHandler {
     public static void playerTick(final TickEvent.PlayerTickEvent event) {
         if(event.phase != TickEvent.Phase.END) return;
 
-        if(CapabilityUtils.isWearingBackpack(event.player)) {
-            BackpackWrapper.tick(CapabilityUtils.getWearingBackpack(event.player), event.player, false);
+        ItemStack backpack = CapabilityUtils.getWearingBackpack(event.player);
+        if(!backpack.isEmpty()) {
+            BackpackWrapper.tick(backpack, event.player, false);
         }
-        if(TravelersBackpackConfig.SERVER.backpackAbilities.enableBackpackAbilities.get() && BackpackAbilities.isOnList(BackpackAbilities.ITEM_ABILITIES_LIST, CapabilityUtils.getWearingBackpack(event.player))) {
-            if(!checkAbilitiesForRemoval && BackpackAbilities.isOnList(BackpackAbilities.ITEM_ABILITIES_REMOVAL_LIST, CapabilityUtils.getWearingBackpack(event.player)))
+        if(TravelersBackpackConfig.SERVER.backpackAbilities.enableBackpackAbilities.get() && BackpackAbilities.isOnList(BackpackAbilities.ITEM_ABILITIES_LIST, backpack)) {
+            if(!checkAbilitiesForRemoval && BackpackAbilities.isOnList(BackpackAbilities.ITEM_ABILITIES_REMOVAL_LIST, backpack))
                 checkAbilitiesForRemoval = true;
         }
-        if(checkAbilitiesForRemoval && !event.player.level().isClientSide && (!CapabilityUtils.isWearingBackpack(event.player) || !TravelersBackpackConfig.SERVER.backpackAbilities.enableBackpackAbilities.get())) {
+        if(checkAbilitiesForRemoval && !event.player.level().isClientSide && (backpack.isEmpty() || !TravelersBackpackConfig.SERVER.backpackAbilities.enableBackpackAbilities.get())) {
             runAbilitiesRemoval(event.player);
             checkAbilitiesForRemoval = false;
         }
