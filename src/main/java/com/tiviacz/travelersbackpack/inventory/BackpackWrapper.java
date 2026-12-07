@@ -23,6 +23,7 @@ import com.tiviacz.travelersbackpack.inventory.upgrades.IEnable;
 import com.tiviacz.travelersbackpack.inventory.upgrades.ITickableUpgrade;
 import com.tiviacz.travelersbackpack.inventory.upgrades.UpgradeBase;
 import com.tiviacz.travelersbackpack.inventory.upgrades.smelting.FurnaceUpgrade;
+import com.tiviacz.travelersbackpack.inventory.upgrades.stonecutter.StonecutterUpgrade;
 import com.tiviacz.travelersbackpack.inventory.upgrades.tanks.TanksUpgrade;
 import com.tiviacz.travelersbackpack.items.SleepingBagItem;
 import com.tiviacz.travelersbackpack.items.upgrades.TanksUpgradeItem;
@@ -40,6 +41,7 @@ import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.ContainerLevelAccess;
 import net.minecraft.world.item.DyeColor;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -203,6 +205,7 @@ public class BackpackWrapper {
         //Update client tanks if present
         getUpgradeManager().getUpgrade(TanksUpgrade.class).ifPresent(tanksUpgrade -> tanksUpgrade.syncClients(backpack));
         getUpgradeManager().getUpgrade(FurnaceUpgrade.class).ifPresent(furnaceUpgrade -> furnaceUpgrade.syncClient(backpack));
+        getUpgradeManager().getUpgrade(StonecutterUpgrade.class).ifPresent(stonecutterUpgrade -> stonecutterUpgrade.syncClient(backpack));
         //Update Sleeping Bag after detachment
         setSleepingBagColor(NbtHelper.getOrDefault(backpack, ModDataHelper.SLEEPING_BAG_COLOR, DyeColor.RED.getId()));
 
@@ -457,6 +460,14 @@ public class BackpackWrapper {
     @Nullable
     public BlockPos getBackpackPos() {
         return this.backpackPosSupplier.get();
+    }
+
+    public Optional<ContainerLevelAccess> getContainerLevelAccess() {
+        if(getLevel() == null || getBackpackPos() == null) {
+            return Optional.empty();
+        } else {
+            return Optional.of(ContainerLevelAccess.create(getLevel(), getBackpackPos()));
+        }
     }
 
     public void setBackpackTankCapacity() {

@@ -46,4 +46,7 @@ public class ModDataHelper {
     public static final String COOKING_FINISH_TIME = "CookingFinishTime";
     public static final String BURN_TOTAL_TIME = "BurnTotalTime";
     public static final String COOKING_TOTAL_TIME = "CookingTotalTime";
+
+    //Stonecutter
+    public static final String INDEX = "Index";
 }
