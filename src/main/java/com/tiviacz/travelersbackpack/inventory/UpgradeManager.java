@@ -87,18 +87,8 @@ public class UpgradeManager {
 
     public void detectedChange(ItemStackHandler tracker, int slot) {
         boolean updatePosition = false;
-        boolean needsUpdate = false;
 
-        //Trinkets Fix if there's desync
-        //---
-        if(isUpgradeReplaced(slot)) {
-            needsUpdate = this.invalidateUpgrade(slot);
-        }
-
-        if(applyUpgrade(slot)) {
-            needsUpdate = true;
-        }
-        //---
+        boolean needsUpdate = updateUpgrades();
 
         //Update if tab changed status
         boolean changedTabStatus = getTabStatus(tracker.getStackInSlot(slot)) != getTabStatus(getUpgradesHandler().getStackInSlot(slot));
@@ -114,13 +104,6 @@ public class UpgradeManager {
             tracker.setStackInSlot(slot, stackToSet);
         }
 
-        if(mappedUpgrades.containsKey(slot)) {
-            if(!(getUpgradesHandler().getStackInSlot(slot).getItem() instanceof UpgradeItem)) {
-                needsUpdate = this.invalidateUpgrade(slot);
-                updatePosition = false;
-            }
-        }
-
         //Update menu and screen
         if(needsUpdate) {
             if(!getWrapper().getPlayersUsing().isEmpty()) {
@@ -134,13 +117,41 @@ public class UpgradeManager {
         }
     }
 
-    public boolean isUpgradeReplaced(int slot) {
+    public boolean updateUpgrades() {
+        boolean changed = false;
+
+        for(int slot : new ArrayList<>(this.mappedUpgrades.keySet())) {
+            if(isUpgradeInvalid(slot) && invalidateUpgrade(slot)) {
+                changed = true;
+            }
+        }
+
+        for(UpgradeBase<?> upgrade : new ArrayList<>(this.upgrades)) {
+            if(!this.mappedUpgrades.containsValue(Optional.of(upgrade))) {
+                upgrade.remove();
+                this.upgrades.remove(upgrade);
+                changed = true;
+            }
+        }
+
+        for(int slot = 0; slot < getUpgradesHandler().getSlots(); slot++) {
+            if(!this.mappedUpgrades.containsKey(slot) && applyUpgrade(slot)) {
+                changed = true;
+            }
+        }
+        return changed;
+    }
+
+    public boolean isUpgradeInvalid(int slot) {
         Optional<UpgradeBase<?>> upgrade = this.mappedUpgrades.get(slot);
         if(upgrade == null || upgrade.isEmpty()) {
             return false;
         }
+        if(slot >= getUpgradesHandler().getSlots()) {
+            return true;
+        }
         ItemStack upgradeStack = getUpgradesHandler().getStackInSlot(slot);
-        return upgradeStack.getItem() instanceof UpgradeItem upgradeItem && !upgrade.get().getClass().equals(upgradeItem.getUpgradeClass());
+        return !(upgradeStack.getItem() instanceof UpgradeItem upgradeItem) || !upgrade.get().getClass().equals(upgradeItem.getUpgradeClass());
     }
 
     public boolean applyUpgrade(int slot) {
