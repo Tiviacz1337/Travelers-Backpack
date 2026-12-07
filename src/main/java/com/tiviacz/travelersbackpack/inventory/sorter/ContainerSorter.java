@@ -24,15 +24,17 @@ public class ContainerSorter {
     public static final int TRANSFER_TO_PLAYER = 3;
 
     public static void selectSort(BackpackWrapper backpackWrapper, Player player, int button, boolean shiftPressed) {
-        if(button == SORT_BACKPACK) {
-            sortBackpack(backpackWrapper, player, backpackWrapper.getSortType(), shiftPressed);
-        } else if(button == QUICK_STACK) {
-            quickStackToBackpackNoSort(backpackWrapper, player, shiftPressed);
-        } else if(button == TRANSFER_TO_BACKPACK) {
-            transferToBackpackNoSort(backpackWrapper, player, shiftPressed);
-        } else if(button == TRANSFER_TO_PLAYER) {
-            transferToPlayer(backpackWrapper, player);
-        }
+        backpackWrapper.batchStorageUpdate(() -> {
+            if(button == SORT_BACKPACK) {
+                sortBackpack(backpackWrapper, player, backpackWrapper.getSortType(), shiftPressed);
+            } else if(button == QUICK_STACK) {
+                quickStackToBackpackNoSort(backpackWrapper, player, shiftPressed);
+            } else if(button == TRANSFER_TO_BACKPACK) {
+                transferToBackpackNoSort(backpackWrapper, player, shiftPressed);
+            } else if(button == TRANSFER_TO_PLAYER) {
+                transferToPlayer(backpackWrapper, player);
+            }
+        });
     }
 
     public static void sortBackpack(BackpackWrapper backpackWrapper, Player player, SortSelector.SortType type, boolean shiftPressed) {
@@ -40,14 +42,12 @@ public class ContainerSorter {
             backpackWrapper.setNextSortType();
         } else {
             List<ItemStack> stacks = new ArrayList<>();
-            CustomWrapper storage = new CustomWrapper(backpackWrapper, backpackWrapper.getStorage());
+            ItemStackHandler storage = backpackWrapper.getStorage();
             for(int i = 0; i < storage.getSlots(); i++) {
                 addStackWithMerge(stacks, backpackWrapper.getUnsortableSlots().contains(i) ? ItemStack.EMPTY : storage.getStackInSlot(i));
             }
-            if(!stacks.isEmpty()) {
-                stacks.sort(SortSelector.getSortTypeComparator(stacks, type));
-            }
             if(stacks.isEmpty()) return;
+            stacks.sort(SortSelector.getSortTypeComparator(stacks, type));
             int j = 0;
             for(int i = 0; i < storage.getSlots(); i++) {
                 if(backpackWrapper.getUnsortableSlots().contains(i)) continue;
@@ -70,7 +70,7 @@ public class ContainerSorter {
             if(playerStack.isEmpty() || !storedItems.contains(playerStack.getItem()) || isBackpackSlot(backpackWrapper, player, i))
                 continue;
             ItemStack ext = playerStacks.extractItem(i, Integer.MAX_VALUE, false);
-            ext = insertWithMerge(storage, ext, 0, storage.getSlots());
+            ext = insertWithMerge(storage, ext, 0, storage.getSlots(), false);
             if(!ext.isEmpty()) {
                 playerStacks.insertItem(i, ext, false);
             }
@@ -103,7 +103,7 @@ public class ContainerSorter {
             if(playerStack.isEmpty() || isBackpackSlot(backpackWrapper, player, i))
                 continue;
             ItemStack ext = playerStacks.extractItem(i, Integer.MAX_VALUE, false);
-            ext = insertWithMerge(wrapper, ext, 0, wrapper.getSlots());
+            ext = insertWithMerge(wrapper, ext, 0, wrapper.getSlots(), false);
             if(!ext.isEmpty()) {
                 playerStacks.insertItem(i, ext, false);
             }
@@ -116,8 +116,10 @@ public class ContainerSorter {
         for(int i = 0; i < wrapper.getSlots(); ++i) {
             ItemStack stack = wrapper.getStackInSlot(i);
             if(stack.isEmpty()) continue;
-            ItemStack ext = wrapper.extractItem(i, Integer.MAX_VALUE, false);
-            ext = insertWithMerge(playerStacks, ext, 9, 36);
+            int amount = stack.getCount() - insertWithMerge(playerStacks, stack, 9, 36, true).getCount();
+            if(amount <= 0) continue;
+            ItemStack ext = wrapper.extractItem(i, amount, false);
+            ext = insertWithMerge(playerStacks, ext, 9, 36, false);
             if(!ext.isEmpty()) {
                 wrapper.isTransferToPlayer = true;
                 wrapper.insertItem(i, ext, false);
@@ -126,15 +128,15 @@ public class ContainerSorter {
         }
     }
 
-    private static ItemStack insertWithMerge(IItemHandler handler, ItemStack stack, int start, int end) {
+    private static ItemStack insertWithMerge(IItemHandler handler, ItemStack stack, int start, int end, boolean simulate) {
         for(int j = start; j < end && !stack.isEmpty(); ++j) {
             if(ItemStack.isSameItemSameTags(handler.getStackInSlot(j), stack)) {
-                stack = handler.insertItem(j, stack, false);
+                stack = handler.insertItem(j, stack, simulate);
             }
         }
         for(int j = start; j < end && !stack.isEmpty(); ++j) {
             if(handler.getStackInSlot(j).isEmpty()) {
-                stack = handler.insertItem(j, stack, false);
+                stack = handler.insertItem(j, stack, simulate);
             }
         }
         return stack;
