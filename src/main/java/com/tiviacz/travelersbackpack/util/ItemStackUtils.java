@@ -7,7 +7,10 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
+import java.util.Set;
 
 public class ItemStackUtils {
     public static boolean isSameItemSameTags(ItemStack stack1, ItemStack stack2) {
@@ -26,11 +29,19 @@ public class ItemStackUtils {
     }
 
     public static boolean checkComponentsIgnoreDamage(CompoundTag map, CompoundTag other) {
-        CompoundTag mapCopy = map.copy();
-        CompoundTag otherCopy = other.copy();
-        mapCopy.remove("Damage");
-        otherCopy.remove("Damage");
-        return mapCopy.equals(otherCopy);
+        Set<String> keys = new HashSet<>(map.getAllKeys());
+        Set<String> otherKeys = new HashSet<>(other.getAllKeys());
+        keys.remove("Damage");
+        otherKeys.remove("Damage");
+        if(!keys.equals(otherKeys)) {
+            return false;
+        }
+        for(String key : keys) {
+            if(!Objects.equals(map.get(key), other.get(key))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static ItemStack reduceSize(ItemStack backpack) {
@@ -45,17 +56,15 @@ public class ItemStackUtils {
 
             for(Pair<Integer, Pair<ItemStack, Boolean>> outerPair : memorizedStacksHeavy) {
                 int index = outerPair.getFirst();
-                ItemStack innerStack = outerPair.getSecond().getFirst().copy();
+                ItemStack memorizedStack = outerPair.getSecond().getFirst();
                 boolean matchComponents = outerPair.getSecond().getSecond();
-                if(matchComponents) {
-                    innerStack = new ItemStack(innerStack.getItem(), innerStack.getCount());
-                }
+                ItemStack innerStack = matchComponents ? memorizedStack.copy() : new ItemStack(memorizedStack.getItem(), memorizedStack.getCount());
                 if(innerStack.isEmpty()) {
                     continue;
                 }
                 reduced.add(Pair.of(index, Pair.of(innerStack, matchComponents)));
             }
-            NbtHelper.set(backpack, ModDataHelper.MEMORY_SLOTS, reduced);
+            NbtHelper.set(backpackCopy, ModDataHelper.MEMORY_SLOTS, reduced);
         }
         return backpackCopy;
     }
