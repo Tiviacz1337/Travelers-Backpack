@@ -15,7 +15,6 @@ import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.ForgeRegistries;
 import net.minecraftforge.registries.RegistryObject;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.function.Supplier;
 
@@ -124,7 +123,7 @@ public class ModItems {
                     .sized(0.25F, 0.25F).clientTrackingRange(6).updateInterval(20).build("")
     );
 
-    public static final List<Item> COMPATIBLE_OVERWORLD_BACKPACK_ENTRIES = new ArrayList<>();
-    public static final List<Item> COMPATIBLE_NETHER_BACKPACK_ENTRIES = new ArrayList<>();
+    public static List<Item> COMPATIBLE_OVERWORLD_BACKPACK_ENTRIES = List.of();
+    public static List<Item> COMPATIBLE_NETHER_BACKPACK_ENTRIES = List.of();
 
 }

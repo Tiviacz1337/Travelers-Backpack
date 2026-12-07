@@ -11,11 +11,10 @@ import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.IItemHandlerModifiable;
 import net.minecraftforge.items.SlotItemHandler;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class BackpackSlotItemHandler extends SlotItemHandler {
-    public static final List<Item> BLACKLISTED_ITEMS = new ArrayList<>();
+    public static List<Item> BLACKLISTED_ITEMS = List.of();
 
     public BackpackSlotItemHandler(IItemHandler itemHandler, int index, int xPosition, int yPosition) {
         super(itemHandler, index, xPosition, yPosition);
