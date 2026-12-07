@@ -44,6 +44,9 @@ public class TravelersBackpackConfigData implements ConfigData {
         public boolean enableCraftingUpgrade = true;
 
         @ConfigEntry.Gui.RequiresRestart
+        public boolean enableStonecutterUpgrade = true;
+
+        @ConfigEntry.Gui.RequiresRestart
         public boolean enableFurnaceUpgrade = true;
 
         @ConfigEntry.Gui.RequiresRestart

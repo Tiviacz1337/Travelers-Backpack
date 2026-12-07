@@ -103,6 +103,7 @@ public class ModItems {
     public static Item NETHERITE_TIER_UPGRADE;
     public static Item TANKS_UPGRADE;
     public static Item CRAFTING_UPGRADE;
+    public static Item STONECUTTER_UPGRADE;
     public static Item FURNACE_UPGRADE;
     public static Item SMOKER_UPGRADE;
     public static Item BLAST_FURNACE_UPGRADE;
@@ -195,6 +196,7 @@ public class ModItems {
         NETHERITE_TIER_UPGRADE = Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(TravelersBackpack.MODID, "netherite_tier_upgrade"), new TierUpgrade(new Item.Properties().stacksTo(16), TierUpgrade.Upgrade.NETHERITE_TIER_UPGRADE));
         TANKS_UPGRADE = Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(TravelersBackpack.MODID, "tanks_upgrade"), new TanksUpgradeItem(new Item.Properties().stacksTo(16)));
         CRAFTING_UPGRADE = Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(TravelersBackpack.MODID, "crafting_upgrade"), new CraftingUpgradeItem(new Item.Properties().stacksTo(16)));
+        STONECUTTER_UPGRADE = Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(TravelersBackpack.MODID, "stonecutter_upgrade"), new StonecutterUpgradeItem(new Item.Properties().stacksTo(16)));
         FURNACE_UPGRADE = Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(TravelersBackpack.MODID, "furnace_upgrade"), new FurnaceUpgradeItem(new Item.Properties().stacksTo(16)));
         SMOKER_UPGRADE = Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(TravelersBackpack.MODID, "smoker_upgrade"), new SmokerUpgradeItem(new Item.Properties().stacksTo(16)));
         BLAST_FURNACE_UPGRADE = Registry.register(BuiltInRegistries.ITEM, ResourceLocation.fromNamespaceAndPath(TravelersBackpack.MODID, "blast_furnace_upgrade"), new BlastFurnaceUpgradeItem(new Item.Properties().stacksTo(16)));
