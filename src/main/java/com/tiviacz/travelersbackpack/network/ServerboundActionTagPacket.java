@@ -63,8 +63,9 @@ public record ServerboundActionTagPacket(CompoundTag actionTag) implements Custo
                     ServerActions.modifyUpgradeTab(player, slot, open, packetType, fromMenu);
                 }
                 case OPEN_SCREEN -> {
-                    if(AttachmentUtils.isWearingBackpack(player)) {
-                        BackpackContainer.openBackpack(player, AttachmentUtils.getWearingBackpack(player), OpenContext.EQUIPPED);
+                    ItemStack backpack = AttachmentUtils.getWearingBackpack(player);
+                    if(!backpack.isEmpty()) {
+                        BackpackContainer.openBackpack(player, backpack, OpenContext.EQUIPPED);
                     }
                 }
                 case OPEN_BACKPACK -> {

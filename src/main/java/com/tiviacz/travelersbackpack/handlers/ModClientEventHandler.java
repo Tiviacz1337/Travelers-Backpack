@@ -33,6 +33,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.util.FastColor;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.alchemy.PotionContents;
 import net.minecraft.world.level.GameType;
 import net.neoforged.api.distmarker.Dist;
@@ -139,8 +140,11 @@ public class ModClientEventHandler {
     public static void registerOverlay(final RegisterGuiLayersEvent evt) {
         evt.registerBelow(VanillaGuiLayers.HOTBAR, ResourceLocation.fromNamespaceAndPath(TravelersBackpack.MODID, "overlay"), (pGuiGraphics, pPartialTick) -> {
             Minecraft mc = Minecraft.getInstance();
-            if(TravelersBackpackConfig.CLIENT.overlay.enableOverlay.get() && !mc.options.hideGui && AttachmentUtils.isWearingBackpack(mc.player) && mc.gameMode.getPlayerMode() != GameType.SPECTATOR) {
-                HudOverlay.renderOverlay(AttachmentUtils.getWearingBackpack(mc.player), mc, pGuiGraphics);
+            if(TravelersBackpackConfig.CLIENT.overlay.enableOverlay.get() && !mc.options.hideGui) {
+                ItemStack backpack = AttachmentUtils.getWearingBackpack(mc.player);
+                if(!backpack.isEmpty() && mc.gameMode.getPlayerMode() != GameType.SPECTATOR) {
+                    HudOverlay.renderOverlay(backpack, mc, pGuiGraphics);
+                }
             }
         });
     }
