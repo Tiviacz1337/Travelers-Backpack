@@ -576,12 +576,12 @@ public class NeoForgeEventHandler {
         }
 
         Player player = event.getEntity();
-        Level level = player.level();
 
         if(CapabilityUtils.isWearingBackpack(player)) {
-            BackpackWrapper wrapper = CapabilityUtils.getBackpackWrapper(player);
+            BackpackWrapper wrapper = CapabilityUtils.getBackpackWrapper(player, CapabilityUtils.UPGRADES_ONLY.get());
             wrapper.getUpgradeManager().getUpgrade(AutoPickupUpgrade.class).ifPresent(pickupUpgrade -> {
-                if(pickupUpgrade.canPickup(itemEntity.getItem()) && pickupUpgrade.tryPickup(itemEntity, level, player.blockPosition())) {
+                wrapper.loadAdditionally(BackpackWrapper.STORAGE_ID);
+                if(pickupUpgrade.canPickup(itemEntity.getItem()) && pickupUpgrade.tryPickup(itemEntity, player.level(), player.blockPosition())) {
                     event.setResult(Event.Result.ALLOW);
                     event.setCanceled(true);
                 }
