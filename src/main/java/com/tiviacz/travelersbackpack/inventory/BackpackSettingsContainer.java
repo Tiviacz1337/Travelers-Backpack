@@ -40,8 +40,8 @@ public class BackpackSettingsContainer {
         this(stack, player, OpenContext.fromId(screenID), index);
     }
 
-    public static ModScreenHandlerTypes.SettingsScreenData saveSettingsExtraData(int screenID, int index) {
-        return new ModScreenHandlerTypes.SettingsScreenData(false, screenID, BlockPos.ZERO, index);
+    public static ModScreenHandlerTypes.SettingsScreenData saveSettingsExtraData(OpenContext openContext, int index) {
+        return new ModScreenHandlerTypes.SettingsScreenData(false, openContext.getId(), BlockPos.ZERO, index);
     }
 
     public static void openSettings(ServerPlayer serverPlayerEntity, ItemStack stack, OpenContext openContext, int index) {
@@ -68,7 +68,7 @@ public class BackpackSettingsContainer {
 
                 @Override
                 public ModScreenHandlerTypes.SettingsScreenData getScreenOpeningData(ServerPlayer player) {
-                    return saveSettingsExtraData(openContext.getId(), index);
+                    return saveSettingsExtraData(openContext, index);
                 }
             });
         }

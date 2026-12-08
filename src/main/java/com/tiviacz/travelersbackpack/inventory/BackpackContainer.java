@@ -53,12 +53,12 @@ public class BackpackContainer {
         this(stack, player, OpenContext.fromId(screenID), index);
     }
 
-    public static ModScreenHandlerTypes.ItemScreenData saveExtraData(@Nullable Player target, int screenID) {
-        return new ModScreenHandlerTypes.ItemScreenData(screenID, target == null ? -1 : target.getId());
+    public static ModScreenHandlerTypes.ItemScreenData saveExtraData(@Nullable Player target, OpenContext openContext) {
+        return new ModScreenHandlerTypes.ItemScreenData(openContext.getId(), target == null ? -1 : target.getId());
     }
 
-    public static ModScreenHandlerTypes.ItemScreenData saveExtraData(int index, int screenID) {
-        return new ModScreenHandlerTypes.ItemScreenData(screenID, index);
+    public static ModScreenHandlerTypes.ItemScreenData saveExtraData(int index, OpenContext openContext) {
+        return new ModScreenHandlerTypes.ItemScreenData(openContext.getId(), index);
     }
 
     //Component
@@ -81,7 +81,7 @@ public class BackpackContainer {
 
                 @Override
                 public ModScreenHandlerTypes.ItemScreenData getScreenOpeningData(ServerPlayer player) {
-                    return saveExtraData(null, openContext.getId());
+                    return saveExtraData(null, openContext);
                 }
             });
         }
@@ -112,7 +112,7 @@ public class BackpackContainer {
 
                 @Override
                 public ModScreenHandlerTypes.ItemScreenData getScreenOpeningData(ServerPlayer player) {
-                    return saveExtraData(index, openContext.getId());
+                    return saveExtraData(index, openContext);
                 }
             });
         }
@@ -138,7 +138,7 @@ public class BackpackContainer {
 
                 @Override
                 public ModScreenHandlerTypes.ItemScreenData getScreenOpeningData(ServerPlayer player) {
-                    return saveExtraData(targetPlayer, openContext.getId());
+                    return saveExtraData(targetPlayer, openContext);
                 }
             });
         }
