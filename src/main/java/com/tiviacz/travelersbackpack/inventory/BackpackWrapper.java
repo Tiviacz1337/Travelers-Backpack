@@ -63,8 +63,6 @@ public class BackpackWrapper {
     private ItemStackHandler upgrades = new ItemStackHandler(0);
     private ItemStackHandler tools = new ItemStackHandler(0);
 
-    public ItemStackHandler upgradesTracker = new ItemStackHandler(0);
-
     private UpgradeManager upgradeManager = new UpgradeManager();
     private final ArrayList<Player> playersUsing = new ArrayList<>();
     private final OpenContext openContext;
@@ -176,7 +174,6 @@ public class BackpackWrapper {
         this.upgrades = createUpgradeHandler(upgradeSlots, UPGRADES_ID);
         this.tools = createHandler(toolSlots, TOOLS_ID);
 
-        this.upgradesTracker = new ItemStackHandler(this.upgrades.getSlots());
         this.loadHandlers();
         this.setBackpackTankCapacity();
 
@@ -298,7 +295,7 @@ public class BackpackWrapper {
     }
 
     public void loadUpgrades() {
-        loadHandler(ModDataHelper.UPGRADES, getUpgradesSize(), this.upgrades, this.upgradesTracker);
+        loadHandler(ModDataHelper.UPGRADES, getUpgradesSize(), this.upgrades);
     }
 
     public void loadTools() {
@@ -341,7 +338,6 @@ public class BackpackWrapper {
             for(int i = 0; i < this.upgrades.getSlots(); i++) {
                 if(this.upgrades.getStackInSlot(i).isEmpty()) {
                     this.upgrades.setStackInSlot(i, upgrade);
-                    this.upgradesTracker.setStackInSlot(i, upgrade);
 
                     if(upgrade.getItem() instanceof TanksUpgradeItem) {
                         this.updateRenderInfo(TanksUpgradeItem::writeToRenderData);
@@ -732,7 +728,7 @@ public class BackpackWrapper {
 
                 //Menu and screen updates
                 if(!getPlayersUsing().isEmpty()) {
-                    getUpgradeManager().detectedChange(upgradesTracker, slot);
+                    getUpgradeManager().detectedChange();
                 }
 
                 updateMinimalTickInterval(getStackInSlot(slot));
