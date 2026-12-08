@@ -121,24 +121,6 @@ public class BackpackWrapper {
         this.index = index;
     }
 
-    /**
-     * @deprecated use new constructors with OpenContext argument
-     */
-    @Deprecated
-    public BackpackWrapper(ItemStack stack, int screenID, @Nullable Player player, @Nullable Level level) {
-        this(stack, OpenContext.fromId(screenID), player, level, CapabilityUtils.LOAD_ALL.get());
-        this.loadSkippedData();
-    }
-
-    /**
-     * @deprecated use new constructors with OpenContext argument
-     */
-    @Deprecated
-    public BackpackWrapper(ItemStack stack, int screenID, @Nullable Player player, @Nullable Level level, int[] dataLoad) {
-        this(stack, OpenContext.fromId(screenID), player, level, dataLoad);
-        this.loadSkippedData();
-    }
-
     //Custom data context
     public BackpackWrapper(ItemStack stack, OpenContext openContext, @Nullable Player player, @Nullable Level level, int[] dataLoad) {
         if(player != null) {

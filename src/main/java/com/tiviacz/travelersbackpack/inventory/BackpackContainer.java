@@ -22,30 +22,6 @@ public record BackpackContainer(ItemStack stack, Player player, OpenContext open
         this(stack, player, openContext, -1);
     }
 
-    /**
-     * @deprecated Use {@link #BackpackContainer(ItemStack, Player, OpenContext, int)} instead.
-     */
-    @Deprecated
-    public BackpackContainer(ItemStack stack, Player player, int screenID, int index) {
-        this(stack, player, OpenContext.fromId(screenID), index);
-    }
-
-    /**
-     * @deprecated Use {@link #BackpackContainer(ItemStack, Player, OpenContext)} instead.
-     */
-    @Deprecated
-    public BackpackContainer(ItemStack stack, Player player, int screenID) {
-        this(stack, player, OpenContext.fromId(screenID), -1);
-    }
-
-    /**
-     * @deprecated Use {@link #openContext()} instead.
-     */
-    @Deprecated
-    public int screenID() {
-        return this.openContext.getId();
-    }
-
     @Override
     public Component getName() {
         return Component.translatable("screen.travelersbackpack.item");
@@ -97,30 +73,6 @@ public record BackpackContainer(ItemStack stack, Player player, OpenContext open
             synchroniseToOpener(opener, targetPlayer);
             NetworkHooks.openScreen(opener, new BackpackContainer(stack, targetPlayer, openContext), buf -> saveExtraData(buf, targetPlayer, openContext));
         }
-    }
-
-    /**
-     * @deprecated Use {@link #openBackpack(ServerPlayer, ItemStack, OpenContext)} instead.
-     */
-    @Deprecated
-    public static void openBackpack(ServerPlayer serverPlayerEntity, ItemStack stack, int screenID) {
-        openBackpack(serverPlayerEntity, stack, OpenContext.fromId(screenID));
-    }
-
-    /**
-     * @deprecated Use {@link #openBackpack(ServerPlayer, ItemStack, OpenContext, int)} instead.
-     */
-    @Deprecated
-    public static void openBackpack(ServerPlayer serverPlayerEntity, ItemStack stack, int screenID, int index) {
-        openBackpack(serverPlayerEntity, stack, OpenContext.fromId(screenID), index);
-    }
-
-    /**
-     * @deprecated Use {@link #openAnotherPlayerBackpack(ServerPlayer, ServerPlayer, ItemStack, OpenContext)} instead.
-     */
-    @Deprecated
-    public static void openAnotherPlayerBackpack(ServerPlayer opener, ServerPlayer targetPlayer, ItemStack stack, int screenID) {
-        openAnotherPlayerBackpack(opener, targetPlayer, stack, OpenContext.fromId(screenID));
     }
 
     public static void synchroniseToOpener(ServerPlayer opener, ServerPlayer target) {
