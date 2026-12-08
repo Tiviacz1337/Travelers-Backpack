@@ -179,21 +179,23 @@ public class BackpackWrapper {
                 this.setRenderInfo(RenderInfo.EMPTY.compoundTag());
             }
 
-            if(stack.has(ModDataComponents.STARTER_UPGRADES)) {
+            if(getLevel() != null && stack.has(ModDataComponents.STARTER_UPGRADES)) {
                 StarterUpgrades upgrades = stack.get(ModDataComponents.STARTER_UPGRADES);
                 if(upgrades != null) {
                     upgrades.upgrades().forEach(this::setStarterUpgrade);
                     stack.remove(ModDataComponents.STARTER_UPGRADES);
+                    this.upgradeManager.updateUpgrades();
                 }
             }
 
             //Old Data Conversion (Should not run in regular case)
-            if(stack.has(ModDataComponents.FLUID_TANKS_OLD)) {
+            if(getLevel() != null && stack.has(ModDataComponents.FLUID_TANKS_OLD)) {
                 ItemStack oldTanks = ModItems.TANKS_UPGRADE.getDefaultInstance();
                 oldTanks.set(ModDataComponents.FLUIDS, new Fluids(new FluidVariantWrapper(stack.get(ModDataComponents.FLUID_TANKS_OLD).leftTank().fluidVariant(), stack.get(ModDataComponents.FLUID_TANKS_OLD).leftTank().amount()),
                         new FluidVariantWrapper(stack.get(ModDataComponents.FLUID_TANKS_OLD).rightTank().fluidVariant(), stack.get(ModDataComponents.FLUID_TANKS_OLD).rightTank().amount())));
                 this.setStarterUpgrade(oldTanks);
                 stack.remove(ModDataComponents.FLUID_TANKS_OLD);
+                this.upgradeManager.updateUpgrades();
             }
         }
     }
@@ -342,9 +344,6 @@ public class BackpackWrapper {
     }
 
     public void setStarterUpgrade(ItemStack upgrade) {
-        if(this.getLevel() == null) {
-            return;
-        }
         if(upgrade.getItem().isEnabled(this.getLevel().enabledFeatures())) {
             for(int i = 0; i < this.upgrades.getSlots(); i++) {
                 if(this.upgrades.getStackInSlot(i).isEmpty()) {
