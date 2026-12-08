@@ -59,7 +59,7 @@ public class FeedingUpgrade extends FilterUpgradeBase<FeedingUpgrade, FeedingFil
     @Override
     public List<Integer> getFilter() {
         List<Integer> filter = NbtHelper.getOrDefault(getDataHolderStack(), ModDataHelper.FILTER_SETTINGS, List.of(1, 1, 0));
-        //Conversion error fix - #TODO to remove
+        //Conversion error fix
         if(filter.size() != 3) {
             filter = List.of(1, 1, 0);
         }

@@ -471,7 +471,7 @@ public class BackpackBlockEntity extends BlockEntity implements MenuProvider, Na
                                      int sleepingBagColor) {
     }
 
-    //Old data helper #TODO for removal
+    //Old data helper
     public ItemStack getOldDataBackpack(CompoundTag compound) {
         ItemStack backpack;
         if(level != null) {

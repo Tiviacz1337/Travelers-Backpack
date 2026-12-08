@@ -62,7 +62,7 @@ public class ClientboundUpdateConfigPacket implements IPacket<ClientboundUpdateC
                 }
             });
 
-            //Remove all abilities that are not allowed //#TODO probably tweak
+            //Remove all abilities that are not allowed
             List<Item> allowed = new ArrayList<>(BackpackAbilities.ALLOWED_ABILITIES);
             BackpackAbilities.ITEM_ABILITIES_LIST.removeIf(item -> !allowed.contains(item));
 

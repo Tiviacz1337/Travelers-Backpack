@@ -270,8 +270,6 @@ public class FluidTank extends SingleVariantStorage<FluidVariant> {
         return "SingleVariantStorage[%d %s]".formatted(fluidVariant.amount(), fluidVariant.fluidVariant());
     }
 
-    //#TODO to be removed - only data transfer
-
     public FluidTank readNbtOld(CompoundTag nbt) {
         this.variant = readOptional(nbt.getCompound("variant"));
         this.capacity = nbt.contains("capacity", 3) ? nbt.getLong("capacity") : capacity;

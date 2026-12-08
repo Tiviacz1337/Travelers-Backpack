@@ -27,7 +27,7 @@ public class VoidUpgrade extends FilterUpgradeBase<VoidUpgrade, VoidFilterSettin
     @Override
     public List<Integer> getFilter() {
         List<Integer> filter = NbtHelper.getOrDefault(getUpgradeManager().getUpgradesHandler().getStackInSlot(this.dataHolderSlot), ModDataHelper.FILTER_SETTINGS, List.of(0, 0, 1));
-        //Conversion error fix - #TODO to remove
+        //Conversion error fix
         if(filter.size() != 3) {
             filter = List.of(0, 0, 1);
         }
