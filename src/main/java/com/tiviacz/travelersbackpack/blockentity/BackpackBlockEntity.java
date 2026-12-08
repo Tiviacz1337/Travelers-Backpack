@@ -407,7 +407,7 @@ public class BackpackBlockEntity extends BlockEntity implements MenuProvider, Re
 
     public record BackpackRenderData(RenderInfo info, int dyeColor, boolean isSleepingBagDeployed, int sleepingBagColor) {}
 
-    //Old data helper #TODO for removal
+    //Old data helper
     public ItemStack getOldDataBackpack(CompoundTag compound, HolderLookup.Provider registries) {
         ItemStack backpack;
         if(level != null) {
