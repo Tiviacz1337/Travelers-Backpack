@@ -1,6 +1,7 @@
 package com.tiviacz.travelersbackpack.network;
 
 import com.tiviacz.travelersbackpack.init.ModNetwork;
+import com.tiviacz.travelersbackpack.inventory.menu.AbstractBackpackMenu;
 import com.tiviacz.travelersbackpack.inventory.menu.BackpackItemMenu;
 import net.fabricmc.fabric.api.networking.v1.PacketSender;
 import net.minecraft.client.Minecraft;
@@ -58,7 +59,7 @@ public class ClientboundSyncItemStackPacket implements IPacket<ClientboundSyncIt
 
             //Sync clientside wrapper if integration enabled (Wrapper created on the fly)
             if(message.slot == -1) {
-                if(player.containerMenu instanceof BackpackItemMenu menu) {
+                if(player.containerMenu instanceof AbstractBackpackMenu menu && menu.getWrapper().getOpenContext().isEquipped()) {
                     ItemStack oldStack = menu.getWrapper().getBackpackStack().copy();
                     for(String key : message.map.getAllKeys()) {
                         oldStack.getOrCreateTag().put(key, message.map.get(key));
