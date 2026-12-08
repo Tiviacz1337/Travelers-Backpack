@@ -10,8 +10,11 @@ import net.minecraft.core.component.DataComponents;
 import net.minecraft.world.item.ItemStack;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Objects;
+import java.util.Set;
 
 public class ItemStackUtils {
     public static boolean isSameItemSameTags(ItemStack stack1, ItemStack stack2) {
@@ -30,18 +33,31 @@ public class ItemStackUtils {
     }
 
     public static boolean checkComponentsIgnoreDamage(DataComponentMap map, DataComponentMap other) {
-        map.keySet().removeIf(type -> type == DataComponents.DAMAGE);
-        other.keySet().removeIf(type -> type == DataComponents.DAMAGE);
-        return Objects.equals(map, other);
+        Set<DataComponentType<?>> types = new HashSet<>(map.keySet());
+        Set<DataComponentType<?>> otherTypes = new HashSet<>(other.keySet());
+        types.remove(DataComponents.DAMAGE);
+        otherTypes.remove(DataComponents.DAMAGE);
+        if(!types.equals(otherTypes)) {
+            return false;
+        }
+        for(DataComponentType<?> type : types) {
+            if(!Objects.equals(map.get(type), other.get(type))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     public static DataComponentMap createDataComponentMap(ItemStack serverDataHolder, DataComponentType... dataComponentTypes) {
-        ItemStack serverDataHolderCopy = serverDataHolder.copy();
-        serverDataHolderCopy = reduceSize(serverDataHolderCopy);
+        //Reduce size only if heavy data is synced, reduceSize works on a copy
+        List<DataComponentType> types = Arrays.asList(dataComponentTypes);
+        if(types.contains(ModDataComponents.BACKPACK_CONTAINER) || types.contains(ModDataComponents.SLOTS)) {
+            serverDataHolder = reduceSize(serverDataHolder);
+        }
         DataComponentMap.Builder mapBuilder = DataComponentMap.builder();
         for(DataComponentType type : dataComponentTypes) {
-            if(!serverDataHolderCopy.has(type)) continue;
-            mapBuilder.set(type, serverDataHolderCopy.get(type));
+            if(!serverDataHolder.has(type)) continue;
+            mapBuilder.set(type, serverDataHolder.get(type));
         }
         return mapBuilder.build();
     }
@@ -59,11 +75,9 @@ public class ItemStackUtils {
 
             for(Pair<Integer, Pair<ItemStack, Boolean>> outerPair : memorizedStacksHeavy) {
                 int index = outerPair.getFirst();
-                ItemStack innerStack = outerPair.getSecond().getFirst().copy();
+                ItemStack memorizedStack = outerPair.getSecond().getFirst();
                 boolean matchComponents = outerPair.getSecond().getSecond();
-                if(matchComponents) {
-                    innerStack = new ItemStack(innerStack.getItem(), innerStack.getCount());
-                }
+                ItemStack innerStack = matchComponents ? memorizedStack.copy() : new ItemStack(memorizedStack.getItem(), memorizedStack.getCount());
                 if(innerStack.isEmpty()) {
                     continue;
                 }
