@@ -3,6 +3,7 @@ package com.tiviacz.travelersbackpack.capability;
 import com.tiviacz.travelersbackpack.TravelersBackpack;
 import com.tiviacz.travelersbackpack.inventory.BackpackWrapper;
 import com.tiviacz.travelersbackpack.items.TravelersBackpackItem;
+import com.tiviacz.travelersbackpack.items.upgrades.UpgradeItem;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.player.Player;
@@ -11,6 +12,7 @@ import net.minecraftforge.common.util.LazyOptional;
 import org.jetbrains.annotations.Nullable;
 import top.theillusivec4.curios.api.CuriosApi;
 
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 public class CapabilityUtils {
@@ -88,6 +90,8 @@ public class CapabilityUtils {
     public static final Supplier<int[]> STORAGE_ONLY = () -> new int[]{1, 0, 0};
     public static final Supplier<int[]> UPGRADES_ONLY = () -> new int[]{0, 1, 0};
     public static final Supplier<int[]> TOOLS_ONLY = () -> new int[]{0, 0, 1};
+
+    public static final Predicate<UpgradeItem> ALL_UPGRADES = upgradeItem -> true;
 
     @Nullable
     public static BackpackWrapper getBackpackWrapper(Player player, int[] dataLoad) {
