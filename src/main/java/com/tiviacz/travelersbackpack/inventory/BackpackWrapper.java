@@ -88,8 +88,9 @@ public class BackpackWrapper {
     private boolean skipStorageSave;
     private boolean storageChanged;
 
-
-    //Depreciated, use getBackpackPos()
+    /**
+     * @deprecated use getBackpackPos()
+     */
     @Deprecated
     public BlockPos backpackPos;
 
@@ -114,7 +115,9 @@ public class BackpackWrapper {
         this(stack, openContext, null, level, ComponentUtils.LOAD_ALL.get());
     }
 
-    //Keeping for compatibility
+    /**
+     * @deprecated use new constructors with OpenContext argument
+     */
     @Deprecated
     public BackpackWrapper(ItemStack stack, int screenID, @Nullable Player player, @Nullable Level level, int index) {
         this(stack, OpenContext.fromId(screenID), player, level, new int[]{1, 1, 1});
@@ -151,6 +154,7 @@ public class BackpackWrapper {
     }
 
     //Compatibility only
+    @Deprecated
     private void loadSkippedData() {
         if(getLevel() == null && this.openContext.isBlockEntity()) {
             this.loadBackpackData();
@@ -412,7 +416,9 @@ public class BackpackWrapper {
         return this.openContext;
     }
 
-    //Use getOpenContext
+    /**
+     * @deprecated use getOpenContext()
+     */
     @Deprecated
     public int getScreenID() {
         return this.openContext.getId();
