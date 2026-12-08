@@ -47,12 +47,11 @@ public abstract class ItemEntityMixin extends Entity {
             return;
         }
 
-        Level level = player.level();
-
         if(ComponentUtils.isWearingBackpack(player)) {
-            BackpackWrapper wrapper = ComponentUtils.getBackpackWrapper(player);
+            BackpackWrapper wrapper = ComponentUtils.getBackpackWrapper(player, ComponentUtils.UPGRADES_ONLY.get());
             wrapper.getUpgradeManager().getUpgrade(AutoPickupUpgrade.class).ifPresent(pickupUpgrade -> {
-                if(pickupUpgrade.canPickup(getItem()) && pickupUpgrade.tryPickup((ItemEntity)(Object)this, level, player.blockPosition())) {
+                wrapper.loadAdditionally(BackpackWrapper.STORAGE_ID);
+                if(pickupUpgrade.canPickup(getItem()) && pickupUpgrade.tryPickup((ItemEntity)(Object)this, player.level(), player.blockPosition())) {
                     ci.cancel();
                 }
             });

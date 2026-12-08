@@ -13,6 +13,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 public class AutoPickupFilterSettings extends FilterSettingsBase {
@@ -33,7 +34,7 @@ public class AutoPickupFilterSettings extends FilterSettingsBase {
     public static final int MATCH_COMPONENTS = 0;
     public static final int IGNORE_COMPONENTS = 1;
 
-    public AutoPickupFilterSettings(ItemStackHandler storage, List<ItemStack> items, List<Integer> filterSettings, List<String> filterTags) {
+    public AutoPickupFilterSettings(Supplier<ItemStackHandler> storage, List<ItemStack> items, List<Integer> filterSettings, List<String> filterTags) {
         super(storage, items, filterSettings, filterTags, TravelersBackpackConfig.getConfig().backpackUpgrades.pickupUpgradeSettings.filterSlotCount);
     }
 

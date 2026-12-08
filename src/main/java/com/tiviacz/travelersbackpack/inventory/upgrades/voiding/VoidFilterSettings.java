@@ -12,6 +12,7 @@ import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.Supplier;
 import java.util.stream.Stream;
 
 public class VoidFilterSettings extends FilterSettingsBase {
@@ -32,7 +33,7 @@ public class VoidFilterSettings extends FilterSettingsBase {
     public static final int MATCH_COMPONENTS = 0;
     public static final int IGNORE_COMPONENTS = 1;
 
-    public VoidFilterSettings(ItemStackHandler storage, List<ItemStack> items, List<Integer> filterSettings, List<String> filterTags) {
+    public VoidFilterSettings(Supplier<ItemStackHandler> storage, List<ItemStack> items, List<Integer> filterSettings, List<String> filterTags) {
         super(storage, items, filterSettings, filterTags, TravelersBackpackConfig.getConfig().backpackUpgrades.voidUpgradeSettings.filterSlotCount);
     }
 
