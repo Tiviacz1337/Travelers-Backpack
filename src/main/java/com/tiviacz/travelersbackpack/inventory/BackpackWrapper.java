@@ -82,6 +82,9 @@ public class BackpackWrapper {
     };
     public Runnable abilityHandler = () -> {
     };
+    private boolean skipStorageSave;
+    private boolean storageChanged;
+
 
     //Depreciated, use getBackpackPos()
     @Deprecated
@@ -654,6 +657,10 @@ public class BackpackWrapper {
         return new ItemStackHandler(size) {
             @Override
             protected void onContentsChanged(int slot) {
+                if(BackpackWrapper.this.skipStorageSave && dataId == STORAGE_ID) {
+                    BackpackWrapper.this.storageChanged = true;
+                    return;
+                }
                 setSlotChanged(slot, getStackInSlot(slot), dataId);
 
                 if(dataId == TOOLS_ID) {
@@ -686,6 +693,23 @@ public class BackpackWrapper {
                 NbtHelper.update(this.stack, ModDataHelper.TOOLS_CONTAINER, this.getTools().getSlots(), index, stack);
                 break;
         }
+    }
+
+    public void batchStorageUpdate(Runnable action) {
+        this.skipStorageSave = true;
+        this.storageChanged = false;
+        try {
+            action.run();
+        } finally {
+            this.skipStorageSave = false;
+            if(this.storageChanged) this.saveStorage();
+        }
+    }
+
+    public void saveStorage() {
+        if(this.dataLoad[STORAGE_ID] == 0) return;
+        NbtHelper.set(this.stack, ModDataHelper.BACKPACK_CONTAINER, this.inventory);
+        this.saveHandler.run();
     }
 
     public void applyLowestTickInterval() {
