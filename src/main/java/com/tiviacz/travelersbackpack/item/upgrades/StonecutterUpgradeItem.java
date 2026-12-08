@@ -29,6 +29,11 @@ public class StonecutterUpgradeItem extends UpgradeItem {
     }
 
     @Override
+    public boolean requiresEquippedBackpack() {
+        return false;
+    }
+
+    @Override
     public TriFunction<UpgradeManager, Integer, ItemStack, Optional<? extends UpgradeBase<?>>> getUpgrade() {
         return (upgradeManager, dataHolderSlot, provider) -> {
             BackpackContainerContents contents = provider.getOrDefault(ModDataComponents.BACKPACK_CONTAINER, new BackpackContainerContents(1));
