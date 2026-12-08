@@ -441,7 +441,6 @@ public class ServerActions {
     public static void toggleSleepingBag(Player player, BlockPos pos, boolean isEquipped, boolean isShiftPressed) {
         Level level = player.level();
         if(isShiftPressed) {
-            //#TODO check server crash on fabric
             if(player.containerMenu instanceof BackpackBaseMenu menu) {
                 ItemStack sleepingBag = BackpackBlockEntity.getProperSleepingBag(menu.getWrapper().getSleepingBagColor()).getBlock().asItem().getDefaultInstance();
                 player.getInventory().placeItemBackInInventory(sleepingBag);
@@ -589,7 +588,7 @@ public class ServerActions {
             NbtHelper.set(hose, ModDataHelper.HOSE_MODES, List.of(mode, settings.get(1)));
         }
 
-        player.level().playSound(null, player.position().x(), player.position().y() + 0.5, player.position().z(), SoundEvents.COPPER_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F); //#TODO find sound
+        player.level().playSound(null, player.position().x(), player.position().y() + 0.5, player.position().z(), SoundEvents.COPPER_PLACE, SoundSource.BLOCKS, 1.0F, 1.0F);
     }
 
     public static void toggleHoseTank(Player player, int tank) {

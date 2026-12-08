@@ -40,7 +40,7 @@ public abstract class FilterUpgradeBase<T, F extends FilterSettingsBase> extends
     @Override
     public List<Integer> getFilter() {
         List<Integer> filter = NbtHelper.getOrDefault(getDataHolderStack(), ModDataHelper.FILTER_SETTINGS, List.of(1, 0, 1));
-        //Conversion error fix - #TODO to remove
+        //Conversion error fix
         if(filter.size() != 3) {
             filter = List.of(1, 0, 1);
         }
