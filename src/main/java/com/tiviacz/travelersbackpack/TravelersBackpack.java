@@ -5,6 +5,7 @@ import com.tiviacz.travelersbackpack.advancements.ActionTypeTrigger;
 import com.tiviacz.travelersbackpack.blocks.TravelersBackpackBlock;
 import com.tiviacz.travelersbackpack.compat.craftingtweaks.CraftingTweaksCompat;
 import com.tiviacz.travelersbackpack.compat.pneumonogravestones.PneumonoGravestonesCompat;
+import com.tiviacz.travelersbackpack.compat.replay.ReplayCompat;
 import com.tiviacz.travelersbackpack.compat.trinkets.TravelersBackpackTrinketIntegration;
 import com.tiviacz.travelersbackpack.compat.universalgraves.UniversalGravesCompat;
 import com.tiviacz.travelersbackpack.config.TravelersBackpackConfig;
@@ -101,6 +102,8 @@ public class TravelersBackpack implements ModInitializer {
         ae2Loaded = fabricLoader.isModLoaded("ae2");
 
         EffectFluidRegistry.initEffects();
+
+        ReplayCompat.init();
 
         //Fetch supporters
         Supporters.fetchSupporters();

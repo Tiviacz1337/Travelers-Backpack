@@ -139,6 +139,9 @@ dependencies {
 	//Universal Graves
 	modCompileOnly("curse.maven:universal-graves-497175:5706124")
 
+	//ReplayMod
+	modCompileOnly("maven.modrinth:replaymod:ReB0T2tK")
+
 	//Polymorph
 	modCompileOnly("maven.modrinth:polymorph:z88tNWJh")
 

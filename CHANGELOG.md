@@ -2,6 +2,7 @@
 ✨ Added Stonecutter upgrade  
 ✨ Fluid tanks in the backpack GUI now animate while filling and draining  
 🔧 Code improvements  
+🐛 Fixed crash with Replay Mod  
 📚 Updated hu_hu translation - Thank you Gery D.!  
 
 ⭐ Want to receive **Supporter Star Badge** for a **lifetime**? - [visit my Ko-Fi page](https://ko-fi.com/tiviacz1337)!  
