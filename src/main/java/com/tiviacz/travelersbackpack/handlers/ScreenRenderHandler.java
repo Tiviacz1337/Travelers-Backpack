@@ -120,7 +120,7 @@ public class ScreenRenderHandler {
                         if(ComponentUtils.getComponent(player).get().hasBackpack() && TravelersBackpack.enableIntegration()) {
                             if(mouseX >= screen.leftPos + 77 && mouseX < screen.leftPos + 77 + 16 && mouseY >= screen.topPos + 62 - 18 && mouseY < screen.topPos + 62 - 18 + 16) {
                                 if(button == GLFW.GLFW_MOUSE_BUTTON_1) {
-                                    PacketDistributor.sendToServer(new ServerboundRetrieveBackpackPacket(ComponentUtils.getComponent(player).get().getBackpack().getItem().getDefaultInstance()));
+                                    PacketDistributor.sendToServer(ServerboundRetrieveBackpackPacket.INSTANCE);
                                 }
                             }
                         }
