@@ -5,7 +5,9 @@ import com.tiviacz.travelersbackpack.inventory.BackpackWrapper;
 import com.tiviacz.travelersbackpack.inventory.upgrades.Point;
 import com.tiviacz.travelersbackpack.items.upgrades.UpgradeItem;
 import com.tiviacz.travelersbackpack.util.NbtHelper;
+import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.world.item.ItemStack;
 
 public class UpgradeSlot {
     public static final int SLOT_SIZE = 24;
@@ -38,7 +40,10 @@ public class UpgradeSlot {
         if(!(wrapper.getUpgrades().getStackInSlot(this.index).getItem() instanceof UpgradeItem) || !wrapper.getUpgradeManager().hasUpgradeInSlot(index)) {
             guiGraphics.blit(BackpackScreen.ICONS, xPos + x + 3, yPos + y + 3, 24, 0, ICON_SIZE, ICON_SIZE);
         } else {
-            guiGraphics.renderItem(this.wrapper.getUpgrades().getStackInSlot(this.index), xPos + x + 4, yPos + y + 4);
+            ItemStack upgradeStack = this.wrapper.getUpgrades().getStackInSlot(this.index);
+            guiGraphics.renderItem(upgradeStack, xPos + x + 4, yPos + y + 4);
+            //Durability bar (Anvil Upgrade)
+            guiGraphics.renderItemDecorations(Minecraft.getInstance().font, upgradeStack, xPos + x + 4, yPos + y + 4);
         }
     }
 

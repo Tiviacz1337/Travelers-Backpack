@@ -112,6 +112,7 @@ public class TravelersBackpackConfig {
         nbt.putBoolean("backpackUpgrades.enableSleepingBag", data.backpackUpgrades.enableSleepingBag);
         nbt.putBoolean("backpackUpgrades.enableTanksUpgrade", data.backpackUpgrades.enableTanksUpgrade);
         nbt.putBoolean("backpackUpgrades.enableCraftingUpgrade", data.backpackUpgrades.enableCraftingUpgrade);
+        nbt.putBoolean("backpackUpgrades.enableAnvilUpgrade", data.backpackUpgrades.enableAnvilUpgrade);
         nbt.putBoolean("backpackUpgrades.enableStonecutterUpgrade", data.backpackUpgrades.enableStonecutterUpgrade);
         nbt.putBoolean("backpackUpgrades.enableFurnaceUpgrade", data.backpackUpgrades.enableFurnaceUpgrade);
         nbt.putBoolean("backpackUpgrades.enableSmokerUpgrade", data.backpackUpgrades.enableSmokerUpgrade);
@@ -254,6 +255,7 @@ public class TravelersBackpackConfig {
         data.backpackUpgrades.enableSleepingBag = nbt.getBoolean("backpackUpgrades.enableSleepingBag");
         data.backpackUpgrades.enableTanksUpgrade = nbt.getBoolean("backpackUpgrades.enableTanksUpgrade");
         data.backpackUpgrades.enableCraftingUpgrade = nbt.getBoolean("backpackUpgrades.enableCraftingUpgrade");
+        data.backpackUpgrades.enableAnvilUpgrade = nbt.getBoolean("backpackUpgrades.enableAnvilUpgrade");
         data.backpackUpgrades.enableStonecutterUpgrade = nbt.getBoolean("backpackUpgrades.enableStonecutterUpgrade");
         data.backpackUpgrades.enableFurnaceUpgrade = nbt.getBoolean("backpackUpgrades.enableFurnaceUpgrade");
         data.backpackUpgrades.enableSmokerUpgrade = nbt.getBoolean("backpackUpgrades.enableSmokerUpgrade");
