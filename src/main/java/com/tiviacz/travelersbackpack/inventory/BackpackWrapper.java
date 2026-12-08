@@ -593,11 +593,15 @@ public class BackpackWrapper {
         //Sync stack in slot or hand
         if(getOpenContext().isItem() && getPlayersUsing().stream().anyMatch(p -> !p.level().isClientSide)) {
             CompoundTag builder = new CompoundTag();
-            ItemStack serverDataHolder = getBackpackStack().copy();
-            ItemStack serverDataHolderCopy = ItemStackUtils.reduceSize(serverDataHolder);
+            ItemStack serverDataHolder = getBackpackStack();
+            //Reduce size only if heavy data is synced, reduceSize works on a copy
+            List<String> types = Arrays.asList(keys);
+            if(types.contains(ModDataHelper.BACKPACK_CONTAINER) || types.contains(ModDataHelper.MEMORY_SLOTS)) {
+                serverDataHolder = ItemStackUtils.reduceSize(serverDataHolder);
+            }
             for(String key : keys) {
-                if(!serverDataHolderCopy.getTag().contains(key)) continue;
-                builder.put(key, serverDataHolderCopy.getTag().get(key));
+                if(!serverDataHolder.getTag().contains(key)) continue;
+                builder.put(key, serverDataHolder.getTag().get(key).copy());
             }
             int slotIndex = this.index == -1 ? getPlayersUsing().get(0).getInventory().selected : this.index;
             PacketDistributorHelper.sendToPlayer((ServerPlayer)this.getPlayersUsing().get(0), new ClientboundSyncItemStackPacket(getPlayersUsing().get(0).getId(), slotIndex, getBackpackStack(), builder));
@@ -609,11 +613,15 @@ public class BackpackWrapper {
             if(getOpenContext().isEquipped() && getPlayersUsing().stream().anyMatch(p -> !p.level().isClientSide)) {
                 for(Player player : getPlayersUsing()) {
                     CompoundTag builder = new CompoundTag();
-                    ItemStack serverDataHolder = getBackpackStack().copy();
-                    ItemStack serverDataHolderCopy = ItemStackUtils.reduceSize(serverDataHolder);
+                    ItemStack serverDataHolder = getBackpackStack();
+                    //Reduce size only if heavy data is synced, reduceSize works on a copy
+                    List<String> types = Arrays.asList(keys);
+                    if(types.contains(ModDataHelper.BACKPACK_CONTAINER) || types.contains(ModDataHelper.MEMORY_SLOTS)) {
+                        serverDataHolder = ItemStackUtils.reduceSize(serverDataHolder);
+                    }
                     for(String key : keys) {
-                        if(!serverDataHolderCopy.getTag().contains(key)) continue;
-                        builder.put(key, serverDataHolderCopy.getTag().get(key));
+                        if(!serverDataHolder.getTag().contains(key)) continue;
+                        builder.put(key, serverDataHolder.getTag().get(key).copy());
                     }
                     PacketDistributorHelper.sendToPlayer((ServerPlayer)player, new ClientboundSyncItemStackPacket(player.getId(), -1, getBackpackStack(), builder));
                 }
