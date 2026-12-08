@@ -17,27 +17,13 @@ public class BackpackSettingsContainer {
     public final ItemStack stack;
     public final Player player;
     public final OpenContext openContext;
-    /**
-     * @deprecated Use {@link #openContext} instead.
-     */
-    @Deprecated
-    public final int screenID;
     public final int index;
 
     public BackpackSettingsContainer(ItemStack stack, Player player, OpenContext openContext, int index) {
         this.stack = stack;
         this.player = player;
         this.openContext = openContext;
-        this.screenID = openContext.getId();
         this.index = index;
-    }
-
-    /**
-     * @deprecated Use {@link #BackpackSettingsContainer(ItemStack, Player, OpenContext, int)} instead.
-     */
-    @Deprecated
-    public BackpackSettingsContainer(ItemStack stack, Player player, int screenID, int index) {
-        this(stack, player, OpenContext.fromId(screenID), index);
     }
 
     public static ModScreenHandlerTypes.SettingsScreenData saveSettingsExtraData(OpenContext openContext, int index) {
@@ -72,13 +58,5 @@ public class BackpackSettingsContainer {
                 }
             });
         }
-    }
-
-    /**
-     * @deprecated Use {@link #openSettings(ServerPlayer, ItemStack, OpenContext, int)} instead.
-     */
-    @Deprecated
-    public static void openSettings(ServerPlayer serverPlayerEntity, ItemStack stack, int screenID, int index) {
-        openSettings(serverPlayerEntity, stack, OpenContext.fromId(screenID), index);
     }
 }
