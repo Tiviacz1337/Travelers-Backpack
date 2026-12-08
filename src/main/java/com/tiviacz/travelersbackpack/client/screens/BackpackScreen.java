@@ -1,5 +1,6 @@
 package com.tiviacz.travelersbackpack.client.screens;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import com.tiviacz.travelersbackpack.TravelersBackpack;
 import com.tiviacz.travelersbackpack.client.screens.buttons.*;
 import com.tiviacz.travelersbackpack.client.screens.widgets.*;
@@ -12,6 +13,7 @@ import com.tiviacz.travelersbackpack.inventory.menu.BackpackBaseMenu;
 import com.tiviacz.travelersbackpack.inventory.sorter.ContainerSorter;
 import com.tiviacz.travelersbackpack.inventory.upgrades.Point;
 import com.tiviacz.travelersbackpack.inventory.upgrades.UpgradeBase;
+import com.tiviacz.travelersbackpack.inventory.upgrades.anvil.AnvilWidget;
 import com.tiviacz.travelersbackpack.item.TravelersBackpackItem;
 import com.tiviacz.travelersbackpack.item.upgrades.TanksUpgradeItem;
 import com.tiviacz.travelersbackpack.network.ServerboundActionTagPacket;
@@ -405,6 +407,10 @@ public class BackpackScreen extends AbstractBackpackScreen<BackpackBaseMenu> imp
 
     @Override
     public boolean keyPressed(int pKeyCode, int pScanCode, int pModifiers) {
+        //Anvil Upgrade name field
+        if(pKeyCode != InputConstants.KEY_ESCAPE && getFocused() instanceof AnvilWidget anvilWidget && anvilWidget.isFocused() && anvilWidget.keyPressed(pKeyCode, pScanCode, pModifiers)) {
+            return true;
+        }
         if(KeybindHandler.SORT_BACKPACK.matches(pKeyCode, pScanCode)) {
             ServerboundActionTagPacket.create(ServerboundActionTagPacket.SORTER, ContainerSorter.SORT_BACKPACK, KeyHelper.isShiftPressed());
             playUIClickSound();
