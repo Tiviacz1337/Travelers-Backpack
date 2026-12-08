@@ -182,10 +182,11 @@ public class BackpackWrapper {
             this.setRenderInfo(RenderInfo.EMPTY.compoundTag());
         }
 
-        if(NbtHelper.has(this.stack, ModDataHelper.STARTER_UPGRADES)) {
+        if(getLevel() != null && this.dataLoad[UPGRADES_ID] == 1 && NbtHelper.has(this.stack, ModDataHelper.STARTER_UPGRADES)) {
             List<ItemStack> upgrades = NbtHelper.get(this.stack, ModDataHelper.STARTER_UPGRADES);
             upgrades.forEach(this::setStarterUpgrade);
             NbtHelper.remove(this.stack, ModDataHelper.STARTER_UPGRADES);
+            this.upgradeManager.updateUpgrades();
         }
 
         this.converter(this.stack, storageSlots, toolSlots);
@@ -336,9 +337,6 @@ public class BackpackWrapper {
     }
 
     public void setStarterUpgrade(ItemStack upgrade) {
-        if(this.getLevel() == null) {
-            return;
-        }
         if(upgrade.getItem().isEnabled(this.getLevel().enabledFeatures())) {
             for(int i = 0; i < this.upgrades.getSlots(); i++) {
                 if(this.upgrades.getStackInSlot(i).isEmpty()) {
@@ -968,7 +966,7 @@ public class BackpackWrapper {
         }
 
         //Old Data Conversion (Should not run in regular case)
-        if(NbtHelper.has(stack, ModDataHelper.LEFT_TANK) || NbtHelper.has(stack, ModDataHelper.RIGHT_TANK)) {
+        if(getLevel() != null && this.dataLoad[UPGRADES_ID] == 1 && (NbtHelper.has(stack, ModDataHelper.LEFT_TANK) || NbtHelper.has(stack, ModDataHelper.RIGHT_TANK))) {
             CompoundTag oldTank = NbtHelper.has(stack, ModDataHelper.LEFT_TANK) ? stack.getTag().getCompound(ModDataHelper.LEFT_TANK) : new CompoundTag();
             CompoundTag oldTank2 = NbtHelper.has(stack, ModDataHelper.RIGHT_TANK) ? stack.getTag().getCompound(ModDataHelper.RIGHT_TANK) : new CompoundTag();
             FluidVariantWrapper leftFluidStack = FluidVariantWrapper.blank();
@@ -996,8 +994,9 @@ public class BackpackWrapper {
 
             stack.getTag().remove(ModDataHelper.LEFT_TANK);
             stack.getTag().remove(ModDataHelper.RIGHT_TANK);
+            this.upgradeManager.updateUpgrades();
 
-            if(stack.hasTag() && stack.getTag().contains("CraftingInventory")) {
+            if(getLevel() != null && this.dataLoad[UPGRADES_ID] == 1 && stack.hasTag() && stack.getTag().contains("CraftingInventory")) {
                 ItemStack craftingUpgrade = ModItems.CRAFTING_UPGRADE.getDefaultInstance();
                 ItemStackHandler craftingInventory = new ItemStackHandler(9);
                 craftingInventory.deserializeNBT(stack.getTag().getCompound("CraftingInventory"));
@@ -1005,6 +1004,7 @@ public class BackpackWrapper {
                 this.setStarterUpgrade(craftingUpgrade);
 
                 stack.getTag().remove("CraftingInventory");
+                this.upgradeManager.updateUpgrades();
             }
         }
     }
