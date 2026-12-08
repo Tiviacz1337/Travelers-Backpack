@@ -75,14 +75,14 @@ public class BackpackContainer implements MenuProvider, Nameable {
         }
     }
 
-    public static FriendlyByteBuf saveExtraData(FriendlyByteBuf buf, @Nullable Player target, int screenID) {
-        buf.writeInt(screenID);
+    public static FriendlyByteBuf saveExtraData(FriendlyByteBuf buf, @Nullable Player target, OpenContext openContext) {
+        buf.writeInt(openContext.getId());
         buf.writeInt(target == null ? -1 : target.getId());
         return buf;
     }
 
-    public static FriendlyByteBuf saveExtraData(FriendlyByteBuf buf, int index, int screenID) {
-        buf.writeInt(screenID);
+    public static FriendlyByteBuf saveExtraData(FriendlyByteBuf buf, int index, OpenContext openContext) {
+        buf.writeInt(openContext.getId());
         buf.writeInt(index);
         return buf;
     }
@@ -93,7 +93,7 @@ public class BackpackContainer implements MenuProvider, Nameable {
             serverPlayerEntity.openMenu(new ExtendedScreenHandlerFactory() {
                 @Override
                 public void writeScreenOpeningData(ServerPlayer player, FriendlyByteBuf buf) {
-                    saveExtraData(buf, null, openContext.getId());
+                    saveExtraData(buf, null, openContext);
                 }
 
                 @Override
@@ -119,7 +119,7 @@ public class BackpackContainer implements MenuProvider, Nameable {
             serverPlayerEntity.openMenu(new ExtendedScreenHandlerFactory() {
                 @Override
                 public void writeScreenOpeningData(ServerPlayer player, FriendlyByteBuf buf) {
-                    saveExtraData(buf, index, openContext.getId());
+                    saveExtraData(buf, index, openContext);
                 }
 
                 @Override
@@ -151,7 +151,7 @@ public class BackpackContainer implements MenuProvider, Nameable {
             opener.openMenu(new ExtendedScreenHandlerFactory() {
                 @Override
                 public void writeScreenOpeningData(ServerPlayer player, FriendlyByteBuf buf) {
-                    saveExtraData(buf, targetPlayer, openContext.getId());
+                    saveExtraData(buf, targetPlayer, openContext);
                 }
 
                 @Override

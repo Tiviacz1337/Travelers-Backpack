@@ -43,9 +43,9 @@ public record BackpackSettingsContainer(ItemStack stack, Player player, OpenCont
         return Component.translatable("screen.travelersbackpack.item");
     }
 
-    public static FriendlyByteBuf saveSettingsExtraData(FriendlyByteBuf buf, int screenID, int index) {
+    public static FriendlyByteBuf saveSettingsExtraData(FriendlyByteBuf buf, OpenContext openContext, int index) {
         buf.writeBoolean(false);
-        buf.writeInt(screenID);
+        buf.writeInt(openContext.getId());
         buf.writeBlockPos(BlockPos.ZERO); //Not used
         buf.writeInt(index);
         return buf;
@@ -66,7 +66,7 @@ public record BackpackSettingsContainer(ItemStack stack, Player player, OpenCont
             serverPlayerEntity.openMenu(new ExtendedScreenHandlerFactory() {
                 @Override
                 public void writeScreenOpeningData(ServerPlayer player, FriendlyByteBuf buf) {
-                    saveSettingsExtraData(buf, openContext.getId(), index);
+                    saveSettingsExtraData(buf, openContext, index);
                 }
 
                 @Override
