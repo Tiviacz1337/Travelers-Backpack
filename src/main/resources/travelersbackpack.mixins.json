@@ -22,7 +22,8 @@
     "AbstractContainerScreenMixin",
     "GuiMixin",
     "LocalPlayerMixin",
-    "ModelBakeryMixin"
+    "ModelBakeryMixin",
+    "client.FabricMenuClientNetworkingMixin"
   ],
   "injectors": {
     "defaultRequire": 1
