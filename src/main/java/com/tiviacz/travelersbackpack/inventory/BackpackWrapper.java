@@ -891,7 +891,8 @@ public class BackpackWrapper {
 
     @Nullable
     public static BackpackWrapper getBackpackWrapper(Player player, ItemStack backpack, int[] dataLoad) {
-        if(ComponentUtils.isWearingBackpack(player)) {
+        //Callers already check if player is wearing the backpack
+        if(!backpack.isEmpty()) {
             if(player.containerMenu instanceof BackpackItemMenu menu && menu.getWrapper().getOpenContext().isEquipped()) {
                 return menu.getWrapper();
             } else {
@@ -911,7 +912,8 @@ public class BackpackWrapper {
             if(TravelersBackpack.enableIntegration()) return;
         }
 
-        if(player.isAlive() && ComponentUtils.isWearingBackpack(player)) {
+        //Stack comes from the back slot, so player is wearing the backpack
+        if(player.isAlive() && !stack.isEmpty()) {
             int ticks = (int)player.level().getGameTime();
             if(BackpackAbilities.ITEM_ABILITIES_LIST.contains(stack.getItem())) {
                 if(BackpackAbilities.isAbilityEnabledInConfig(stack)) {

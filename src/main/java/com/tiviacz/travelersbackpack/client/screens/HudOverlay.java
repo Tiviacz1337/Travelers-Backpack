@@ -30,10 +30,10 @@ public class HudOverlay {
         Player player = mc.player;
         Window window = mc.getWindow();
 
-        if(!ComponentUtils.isWearingBackpack(player) || mc.options.hideGui || (mc.gameMode != null && mc.gameMode.getPlayerMode() == GameType.SPECTATOR))
-            return;
-
         ItemStack stack = ComponentUtils.getWearingBackpack(player);
+
+        if(stack.isEmpty() || mc.options.hideGui || (mc.gameMode != null && mc.gameMode.getPlayerMode() == GameType.SPECTATOR))
+            return;
 
         int x = window.getGuiScaledWidth() - TravelersBackpackConfig.getConfig().client.overlay.offsetX;
         int y = window.getGuiScaledHeight() - TravelersBackpackConfig.getConfig().client.overlay.offsetY;
