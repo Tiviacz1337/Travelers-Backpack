@@ -44,7 +44,7 @@ public class ContainerSorter {
             List<ItemStack> stacks = new ArrayList<>();
             ItemStackHandler storage = backpackWrapper.getStorage();
             for(int i = 0; i < storage.getSlots(); i++) {
-                addStackWithMerge(stacks, backpackWrapper.getUnsortableSlots().contains(i) ? ItemStack.EMPTY : storage.getStackInSlot(i));
+                addStackWithMerge(stacks, backpackWrapper.getUnsortableSlots().contains(i) ? ItemStack.EMPTY : storage.getStackInSlot(i).copy());
             }
             if(stacks.isEmpty()) return;
             stacks.sort(SortSelector.getSortTypeComparator(stacks, type));
