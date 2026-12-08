@@ -128,6 +128,10 @@ public class TravelersBackpack implements ModInitializer {
         return TravelersBackpack.universalGravesLoaded || TravelersBackpack.pneumonoGravestonesLoaded;
     }
 
+    public static String getModVersion() {
+        return FabricLoader.getInstance().getModContainer(MODID).map(container -> container.getMetadata().getVersion().getFriendlyString()).orElse("unknown");
+    }
+
     /**
      * Patch to adapt with old setting to prevent automatic Trinkets integration if someone didn't use it.
      */

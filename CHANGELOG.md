@@ -1,6 +1,7 @@
 ✨ Anvil Upgrade: works like a regular anvil and can break the same way. When destroyed, it returns a Blank Upgrade  
 ✨ Added Stonecutter upgrade  
 ✨ Fluid tanks in the backpack GUI now animate while filling and draining  
+✨ Added a chat and console warning when your Traveler's Backpack version is different from the server's  
 🔧 Code improvements  
 🐛 Fixed a bug that could get players kicked under certain conditions  
 🐛 Fixed a bug that made backpacks inaccessible after someone opened them in block form  
