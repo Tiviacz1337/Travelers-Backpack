@@ -35,6 +35,9 @@ public abstract class MobEntityMixin extends LivingEntity {
             if((Object)this instanceof LivingEntity livingEntity && livingEntity.getItemBySlot(EquipmentSlot.CHEST).isEmpty() && (TravelersBackpackConfig.isOverworldEntityTypePossible(livingEntity) || TravelersBackpackConfig.isNetherEntityTypePossible(livingEntity))) {
                 if(level.getRandom().nextFloat() < TravelersBackpackConfig.getConfig().world.chance) {
                     boolean isNether = livingEntity.getType() == EntityType.PIGLIN || livingEntity.getType() == EntityType.WITHER_SKELETON;
+                    String[] entries = isNether ? TravelersBackpackConfig.getConfig().world.netherBackpacks : TravelersBackpackConfig.getConfig().world.overworldBackpacks;
+                    if(entries.length == 0) return;
+
                     RandomSource rand = level.getRandom();
                     ItemStack backpack = isNether ?
                             TravelersBackpackConfig.getRandomCompatibleNetherBackpackEntry(rand).getDefaultInstance() :
