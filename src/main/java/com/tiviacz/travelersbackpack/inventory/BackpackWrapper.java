@@ -613,7 +613,7 @@ public class BackpackWrapper {
         //Sync stack in slot or hand
         if(getOpenContext().isItem() && getPlayersUsing().stream().anyMatch(p -> !p.level().isClientSide)) {
             int slotIndex = this.index == -1 ? getPlayersUsing().get(0).getInventory().selected : this.index;
-            PacketDistributor.sendToPlayer((ServerPlayer)this.getPlayersUsing().get(0), new ClientboundSyncItemStackPacket(getPlayersUsing().get(0).getId(), slotIndex, getBackpackStack(), ItemStackUtils.createDataComponentMap(getBackpackStack(), dataComponentTypes)));
+            PacketDistributor.sendToPlayer((ServerPlayer)this.getPlayersUsing().get(0), new ClientboundSyncItemStackPacket(getPlayersUsing().get(0).getId(), slotIndex, getBackpackStack().getItemHolder(), ItemStackUtils.createDataComponentMap(getBackpackStack(), dataComponentTypes)));
             return;
         }
         //Sync stack equipped in back slot
@@ -621,7 +621,7 @@ public class BackpackWrapper {
             //Sync backpack data on clients differently for integration, because of the way backpacks are handled
             if(getOpenContext().isEquipped() && getPlayersUsing().stream().anyMatch(p -> !p.level().isClientSide)) {
                 for(Player player : getPlayersUsing()) {
-                    PacketDistributor.sendToPlayer((ServerPlayer)player, new ClientboundSyncItemStackPacket(player.getId(), -1, getBackpackStack(), ItemStackUtils.createDataComponentMap(getBackpackStack(), dataComponentTypes)));
+                    PacketDistributor.sendToPlayer((ServerPlayer)player, new ClientboundSyncItemStackPacket(player.getId(), -1, getBackpackStack().getItemHolder(), ItemStackUtils.createDataComponentMap(getBackpackStack(), dataComponentTypes)));
                 }
             }
             return;
