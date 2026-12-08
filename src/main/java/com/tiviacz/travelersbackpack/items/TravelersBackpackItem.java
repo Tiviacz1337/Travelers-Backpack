@@ -29,7 +29,6 @@ import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.network.chat.CommonComponents;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -72,30 +71,13 @@ public class TravelersBackpackItem extends BlockItem {
     public static final DecimalFormat ATTRIBUTE_MODIFIER_FORMAT = Util.make(
             new DecimalFormat("#.##"), decimalFormat -> decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT))
     );
-    public final ResourceLocation texture;
 
-    public TravelersBackpackItem(Block block, Properties properties) {
+    public TravelersBackpackItem(Block block) {
+        this(new Item.Properties(), block);
+    }
+
+    public TravelersBackpackItem(Properties properties, Block block) {
         super(block, properties.stacksTo(1));
-
-        //Texture location
-        this.texture = new ResourceLocation(TravelersBackpack.MODID, "textures/model/" + "".toLowerCase(Locale.ENGLISH) + ".png");
-    }
-
-    //Internal only
-    public TravelersBackpackItem(Block block, String name) {
-        this(block, new ResourceLocation(TravelersBackpack.MODID, "textures/model/" + name.toLowerCase(Locale.ENGLISH) + ".png"));
-    }
-
-    //For external backpacks, provide ResourceLocation for your backpack texture
-    public TravelersBackpackItem(Block block, ResourceLocation texture) {
-        super(block, new Properties().stacksTo(1));
-
-        //Texture location
-        this.texture = texture;
-    }
-
-    public ResourceLocation getBackpackTexture() {
-        return this.texture;
     }
 
     @Override
