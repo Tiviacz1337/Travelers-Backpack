@@ -11,31 +11,29 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.network.ServerGamePacketListenerImpl;
 import net.minecraft.world.inventory.InventoryMenu;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.Items;
 
-public record ServerboundRetrieveBackpackPacket(
-        ItemStack backpackHolder) implements IPacket<ServerboundRetrieveBackpackPacket> {
+public record ServerboundRetrieveBackpackPacket(boolean value) implements IPacket<ServerboundRetrieveBackpackPacket> {
     public static ServerboundRetrieveBackpackPacket decode(FriendlyByteBuf buffer) {
-        ItemStack backpackHolder = buffer.readItem();
-        return new ServerboundRetrieveBackpackPacket(backpackHolder);
+        boolean value = buffer.readBoolean();
+
+        return new ServerboundRetrieveBackpackPacket(value);
     }
 
     public void encode(ServerboundRetrieveBackpackPacket message, FriendlyByteBuf buffer) {
-        buffer.writeItem(message.backpackHolder);
+        buffer.writeBoolean(message.value);
     }
 
     public static void handle(MinecraftServer server, ServerPlayer player, ServerGamePacketListenerImpl handler, FriendlyByteBuf buf, PacketSender responseSender) {
         server.execute(() -> {
             if(player.containerMenu instanceof InventoryMenu menu && menu.getCarried().isEmpty()) {
-                if(ComponentUtils.getComponentOptional(player).get().hasBackpack()) {
-                    ItemStack backpack = ComponentUtils.getComponentOptional(player).get().getBackpack().copy();
-                    ComponentUtils.getComponentOptional(player).ifPresent(attachment -> {
+                ComponentUtils.getComponentOptional(player).ifPresent(attachment -> {
+                    if(attachment.hasBackpack()) {
+                        ItemStack backpack = attachment.getBackpack().copy();
                         BackpackManager.addBackpack(player, backpack);
-                        attachment.equipBackpack(new ItemStack(Items.AIR, 0));
-                        attachment.synchronise();
-                    });
-                    menu.setCarried(backpack);
-                }
+                        attachment.remove();
+                        menu.setCarried(backpack);
+                    }
+                });
             }
         });
     }

@@ -63,9 +63,10 @@ public abstract class FilterSettingsBase {
         this.tags.clear();
         if(this.filterTags != null) {
             this.filterTags.forEach(string -> {
-                ResourceLocation tag = ResourceLocation.tryParse(string);
-                if(tag == null) return;
-                TagKey<Item> tagKey = TagKey.create(Registries.ITEM, tag);
+                ResourceLocation id = ResourceLocation.tryParse(string);
+                if(id == null) return;
+
+                TagKey<Item> tagKey = TagKey.create(Registries.ITEM, id);
                 if(!tags.contains(tagKey)) {
                     tags.add(tagKey);
                 }
