@@ -3,10 +3,12 @@
   "package": "com.tiviacz.travelersbackpack.mixin",
   "compatibilityLevel": "JAVA_17",
   "refmap": "mixins.travelersbackpack.refmap.json",
+  "plugin": "com.tiviacz.travelersbackpack.TravelersBackpackMixinPlugin",
   "mixins": [
     "PlayerMixin",
     "entity.item.EntityMixin",
-    "entity.item.ItemEntityMixin"
+    "entity.item.ItemEntityMixin",
+    "compat.WatutPlayerStatusManagerServerMixin"
   ],
   "client": [
     "MinecraftMixin"
