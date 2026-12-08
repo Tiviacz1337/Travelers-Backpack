@@ -16,6 +16,7 @@
     "abilities.GhastEntityMixin",
     "abilities.LootTableMixin",
     "abilities.SmallFireballEntityMixin",
+    "compat.WatutPlayerStatusManagerServerMixin",
     "entity.item.EntityMixin",
     "entity.item.ItemEntityMixin"
   ],

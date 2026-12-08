@@ -24,6 +24,9 @@ public class TravelersBackpackMixinPlugin implements IMixinConfigPlugin {
         if(mixinClassName.equals("com.tiviacz.travelersbackpack.mixin.client.FabricMenuClientNetworkingMixin")) {
             return FabricLoader.getInstance().isModLoaded("replaymod");
         }
+        if(mixinClassName.equals("com.tiviacz.travelersbackpack.mixin.compat.WatutPlayerStatusManagerServerMixin")) {
+            return FabricLoader.getInstance().isModLoaded("watut");
+        }
         // Yes really, two on the same class
         return true;
     }
