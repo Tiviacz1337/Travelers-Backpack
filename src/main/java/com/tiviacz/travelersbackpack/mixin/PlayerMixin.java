@@ -16,6 +16,7 @@ import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Abilities;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
@@ -52,14 +53,15 @@ public abstract class PlayerMixin extends LivingEntity {
     private void abilityTick(CallbackInfo info) {
         if(this instanceof Object) {
             if((Object)this instanceof Player player) {
-                if(ComponentUtils.isWearingBackpack(player)) {
-                    BackpackWrapper.tick(ComponentUtils.getWearingBackpack(player), player, false);
+                ItemStack backpack = ComponentUtils.getWearingBackpack(player);
+                if(!backpack.isEmpty()) {
+                    BackpackWrapper.tick(backpack, player, false);
                 }
-                if(TravelersBackpackConfig.getConfig().backpackAbilities.enableBackpackAbilities && BackpackAbilities.isOnList(BackpackAbilities.ITEM_ABILITIES_LIST, ComponentUtils.getWearingBackpack(player))) {
-                    if(!checkAbilitiesForRemoval && BackpackAbilities.isOnList(BackpackAbilities.ITEM_ABILITIES_REMOVAL_LIST, ComponentUtils.getWearingBackpack(player)))
+                if(TravelersBackpackConfig.getConfig().backpackAbilities.enableBackpackAbilities && BackpackAbilities.isOnList(BackpackAbilities.ITEM_ABILITIES_LIST, backpack)) {
+                    if(!checkAbilitiesForRemoval && BackpackAbilities.isOnList(BackpackAbilities.ITEM_ABILITIES_REMOVAL_LIST, backpack))
                         checkAbilitiesForRemoval = true;
                 }
-                if(checkAbilitiesForRemoval && !player.level().isClientSide && (!ComponentUtils.isWearingBackpack(player) || !TravelersBackpackConfig.getConfig().backpackAbilities.enableBackpackAbilities)) {
+                if(checkAbilitiesForRemoval && !player.level().isClientSide && (backpack.isEmpty() || !TravelersBackpackConfig.getConfig().backpackAbilities.enableBackpackAbilities)) {
                     ServerActions.runAbilitiesRemoval(player);
                     checkAbilitiesForRemoval = false;
                 }

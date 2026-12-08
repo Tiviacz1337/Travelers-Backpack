@@ -61,12 +61,13 @@ public class KeybindHandler {
             Player player = mc.player;
             if(player == null) return;
 
-            if(ComponentUtils.isWearingBackpack(player)) {
+            ItemStack backpack = ComponentUtils.getWearingBackpack(player);
+            if(!backpack.isEmpty()) {
                 while(KeybindHandler.OPEN_BACKPACK.consumeClick()) {
                     ServerboundActionTagPacket.create(ServerboundActionTagPacket.OPEN_SCREEN);
                 }
                 while(KeybindHandler.ABILITY.consumeClick()) {
-                    if(BackpackAbilities.ALLOWED_ABILITIES.contains(ComponentUtils.getWearingBackpack(player).getItem())) {
+                    if(BackpackAbilities.ALLOWED_ABILITIES.contains(backpack.getItem())) {
                         boolean ability = ComponentUtils.getBackpackWrapperArtificial(player).isAbilityEnabled();
                         ServerboundActionTagPacket.create(ServerboundActionTagPacket.ABILITY_SLIDER, !ability);
                         player.displayClientMessage(Component.translatable(ability ? "screen.travelersbackpack.ability_disabled" : "screen.travelersbackpack.ability_enabled"), true);

@@ -24,10 +24,11 @@ public class HudOverlay {
     private static final AnimatedTank RIGHT_TANK = new AnimatedTank();
 
     public static void renderOverlay(GuiGraphics guiGraphics, float partialTicks) {
-        if(TravelersBackpackConfig.getConfig().client.overlay.enableOverlay && !Minecraft.getInstance().options.hideGui && ComponentUtils.isWearingBackpack(Minecraft.getInstance().player) && Minecraft.getInstance().gameMode.getPlayerMode() != GameType.SPECTATOR) {
+        if(TravelersBackpackConfig.getConfig().client.overlay.enableOverlay && !Minecraft.getInstance().options.hideGui && Minecraft.getInstance().gameMode.getPlayerMode() != GameType.SPECTATOR) {
             Player player = Minecraft.getInstance().player;
             Window window = Minecraft.getInstance().getWindow();
             ItemStack stack = ComponentUtils.getWearingBackpack(player);
+            if(stack.isEmpty()) return;
 
             int x = window.getGuiScaledWidth() - TravelersBackpackConfig.getConfig().client.overlay.offsetX;
             int y = window.getGuiScaledHeight() - TravelersBackpackConfig.getConfig().client.overlay.offsetY;

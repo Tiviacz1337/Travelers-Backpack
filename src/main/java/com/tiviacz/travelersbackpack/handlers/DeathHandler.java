@@ -33,7 +33,8 @@ public class DeathHandler {
 
         ServerLivingEntityEvents.AFTER_DEATH.register((livingEntity, damageSource) -> {
             if(livingEntity instanceof ServerPlayer player) {
-                if(ComponentUtils.isWearingBackpack(player)) {
+                ItemStack stack = ComponentUtils.getWearingBackpack(player);
+                if(!stack.isEmpty()) {
                     //If integration detected, then do not use this logic, it will be handled by the integration/added to the grave
                     if(TravelersBackpack.enableIntegration()) {
                         return;
@@ -41,8 +42,6 @@ public class DeathHandler {
 
                     //Keep backpack on with Keep Inventory game rule
                     if(player.level().getGameRules().getBoolean(GameRules.RULE_KEEPINVENTORY)) return;
-
-                    ItemStack stack = ComponentUtils.getWearingBackpack(player);
 
                     if(BackpackDeathHelper.onPlayerDrops(player.level(), player, stack)) {
                         if(player.level().isClientSide) return;

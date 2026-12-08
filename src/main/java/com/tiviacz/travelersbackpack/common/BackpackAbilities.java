@@ -677,7 +677,8 @@ public class BackpackAbilities {
         if(!TravelersBackpackConfig.getConfig().backpackAbilities.enableBackpackAbilities || !BackpackAbilities.ALLOWED_ABILITIES.contains(item)) {
             return false;
         }
-        return ComponentUtils.isWearingBackpack(player) && ComponentUtils.getWearingBackpack(player).getItem() == item && NbtHelper.getOrDefault(ComponentUtils.getWearingBackpack(player), ModDataHelper.ABILITY_ENABLED, true);
+        ItemStack backpack = ComponentUtils.getWearingBackpack(player);
+        return !backpack.isEmpty() && backpack.getItem() == item && NbtHelper.getOrDefault(backpack, ModDataHelper.ABILITY_ENABLED, true);
     }
 
     public void addTimedMobEffect(Player player, MobEffect effect, int minDuration, int maxDuration, int amplifier, boolean ambient, boolean showParticle, boolean showIcon) {

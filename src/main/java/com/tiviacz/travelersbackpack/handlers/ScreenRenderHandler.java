@@ -93,10 +93,10 @@ public class ScreenRenderHandler {
 
                     if(!TravelersBackpackConfig.getConfig().client.showBackpackIconInInventory) return;
 
-                    if(ComponentUtils.isWearingBackpack(player)) {
+                    ItemStack backpack = ComponentUtils.getWearingBackpack(player);
+                    if(!backpack.isEmpty()) {
                         if(TravelersBackpack.enableIntegration()) return;
 
-                        ItemStack backpack = ComponentUtils.getWearingBackpack(player);
                         guiGraphics.renderItem(backpack, screen.leftPos + 77, screen.topPos + 62 - 18);
 
                         if(mouseX >= screen.leftPos + 77 && mouseX < screen.leftPos + 77 + 16 && mouseY >= screen.topPos + 62 - 18 && mouseY < screen.topPos + 62 - 18 + 16) {

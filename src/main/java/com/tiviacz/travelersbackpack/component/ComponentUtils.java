@@ -54,30 +54,31 @@ public class ComponentUtils implements EntityComponentInitializer {
             }
             return false;
         }
-        if(getComponentOptional(player).isPresent()) {
-            return getComponentOptional(player).get().hasBackpack() && getComponentOptional(player).get().getBackpack().getItem() instanceof TravelersBackpackItem;
-        }
-        return false;
+        return getComponentOptional(player).map(ITravelersBackpack::hasBackpack).orElse(false);
     }
 
     public static ItemStack getWearingBackpack(Player player) {
         if(TravelersBackpack.enableIntegration()) {
             if(TravelersBackpack.enableTrinkets()) {
-                return isWearingBackpack(player) ? TrinketsApi.getTrinketComponent(player).get().getEquipped(t -> t.getItem() instanceof TravelersBackpackItem).get(0).getB() : ItemStack.EMPTY;
+                var trinket = TrinketsApi.getTrinketComponent(player).map(component -> component.getEquipped(t -> t.getItem() instanceof TravelersBackpackItem)).filter(equipped -> !equipped.isEmpty());
+                if(trinket.isPresent()) {
+                    return trinket.get().get(0).getB();
+                }
             }
             return ItemStack.EMPTY;
         }
-        return isWearingBackpack(player) ? getComponentOptional(player).get().getBackpack() : ItemStack.EMPTY;
+        return getComponentOptional(player).filter(ITravelersBackpack::hasBackpack).map(ITravelersBackpack::getBackpack).orElse(ItemStack.EMPTY);
     }
 
     public static void equipBackpack(Player player, ItemStack stack) {
-        if(getComponentOptional(player).isPresent() && !isWearingBackpack(player)) {
-            getComponentOptional(player).ifPresent(attachment -> attachment.equipBackpack(stack));
-            player.level().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 1.0F, (1.0F + (player.level().random.nextFloat() - player.level().random.nextFloat()) * 0.2F) * 0.7F);
-
-            //Sync
-            synchronise(player);
-        }
+        getComponentOptional(player).ifPresent(attachment -> {
+            if(!isWearingBackpack(player)) { //Check integration
+                attachment.equipBackpack(stack);
+                if(attachment.hasBackpack()) {
+                    player.level().playSound(null, player.blockPosition(), SoundEvents.ARMOR_EQUIP_LEATHER, SoundSource.PLAYERS, 1.0F, (1.0F + (player.level().random.nextFloat() - player.level().random.nextFloat()) * 0.2F) * 0.7F);
+                }
+            }
+        });
     }
 
     @Nullable
@@ -93,10 +94,7 @@ public class ComponentUtils implements EntityComponentInitializer {
             }
             return null;
         }
-        if(isWearingBackpack(player)) {
-            return ComponentUtils.getComponentOptional(player).map(ITravelersBackpack::getWrapper).orElse(null);
-        }
-        return null;
+        return getComponentOptional(player).filter(ITravelersBackpack::hasBackpack).map(ITravelersBackpack::getWrapper).orElse(null);
     }
 
     //Artificial wrapper for actions that do not require loading items
@@ -120,14 +118,12 @@ public class ComponentUtils implements EntityComponentInitializer {
     @Nullable
     public static BackpackWrapper getBackpackWrapper(Player player, int[] dataLoad) {
         if(TravelersBackpack.enableIntegration()) {
-            if(isWearingBackpack(player)) {
-                return BackpackWrapper.getBackpackWrapper(player, getWearingBackpack(player), dataLoad);
+            ItemStack backpack = getWearingBackpack(player);
+            if(!backpack.isEmpty()) {
+                return BackpackWrapper.getBackpackWrapper(player, backpack, dataLoad);
             }
             return null;
         }
-        if(isWearingBackpack(player)) {
-            return ComponentUtils.getComponentOptional(player).map(ITravelersBackpack::getWrapper).orElse(null);
-        }
-        return null;
+        return getComponentOptional(player).filter(ITravelersBackpack::hasBackpack).map(ITravelersBackpack::getWrapper).orElse(null);
     }
 }
