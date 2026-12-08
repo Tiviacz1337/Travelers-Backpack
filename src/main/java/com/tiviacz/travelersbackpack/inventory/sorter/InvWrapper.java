@@ -12,23 +12,6 @@ public class InvWrapper extends ItemStackHandler {
     }
 
     @Override
-    public boolean equals(Object o) {
-        if(this == o)
-            return true;
-        if(o == null || getClass() != o.getClass())
-            return false;
-
-        InvWrapper that = (InvWrapper)o;
-
-        return getInv().equals(that.getInv());
-    }
-
-    @Override
-    public int hashCode() {
-        return getInv().hashCode();
-    }
-
-    @Override
     public int getSlots() {
         return getInv().getContainerSize();
     }
