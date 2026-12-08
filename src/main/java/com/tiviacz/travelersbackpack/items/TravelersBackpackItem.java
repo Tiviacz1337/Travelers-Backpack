@@ -90,35 +90,13 @@ public class TravelersBackpackItem extends BlockItem {
     public static final DecimalFormat ATTRIBUTE_MODIFIER_FORMAT = Util.make(
             new DecimalFormat("#.##"), decimalFormat -> decimalFormat.setDecimalFormatSymbols(DecimalFormatSymbols.getInstance(Locale.ROOT))
     );
-    @Deprecated(forRemoval = true)
-    public final ResourceLocation texture;
 
     public TravelersBackpackItem(Block block) {
-        this(block, "");
-    }
-
-    @Deprecated(forRemoval = true)
-    public TravelersBackpackItem(Block block, String name) {
-        this(block, new ResourceLocation(TravelersBackpack.MODID, "textures/model/" + name.toLowerCase(Locale.ENGLISH) + ".png"));
-    }
-
-    @Deprecated(forRemoval = true)
-    public TravelersBackpackItem(Block block, ResourceLocation texture) {
-        super(block, new Properties().stacksTo(1));
-
-        //Texture location
-        this.texture = texture;
+        this(new Item.Properties(), block);
     }
 
     public TravelersBackpackItem(Properties properties, Block block) {
         super(block, properties.stacksTo(1));
-
-        this.texture = new ResourceLocation(TravelersBackpack.MODID, "");
-    }
-
-    @Deprecated(forRemoval = true)
-    public ResourceLocation getBackpackTexture() {
-        return this.texture;
     }
 
     @Override
