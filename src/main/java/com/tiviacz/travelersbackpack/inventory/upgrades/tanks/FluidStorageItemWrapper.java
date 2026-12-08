@@ -23,7 +23,7 @@ public class FluidStorageItemWrapper implements SingleSlotStorage<FluidVariant> 
         ItemStack currentStack = context.getItemVariant().toStack();
         ItemStack modifiedStack = currentStack.copy();
 
-        BackpackWrapper backpackWrapper = BackpackWrapper.fromStack(modifiedStack);
+        BackpackWrapper backpackWrapper = BackpackWrapper.fromStackFluidAccess(modifiedStack);
         var tanksUpgrade = backpackWrapper.getUpgradeManager().getUpgrade(TanksUpgrade.class);
 
         if(tanksUpgrade.isPresent()) {
@@ -46,7 +46,7 @@ public class FluidStorageItemWrapper implements SingleSlotStorage<FluidVariant> 
         ItemStack currentStack = context.getItemVariant().toStack();
         ItemStack modifiedStack = currentStack.copy();
 
-        BackpackWrapper backpackWrapper = BackpackWrapper.fromStack(modifiedStack);
+        BackpackWrapper backpackWrapper = BackpackWrapper.fromStackFluidAccess(modifiedStack);
         var tanksUpgrade = backpackWrapper.getUpgradeManager().getUpgrade(TanksUpgrade.class);
 
         if(tanksUpgrade.isPresent()) {
@@ -66,7 +66,7 @@ public class FluidStorageItemWrapper implements SingleSlotStorage<FluidVariant> 
 
     public TanksUpgrade getTanksUpgrade(ContainerItemContext context) {
         ItemStack backpack = context.getItemVariant().toStack();
-        BackpackWrapper backpackWrapper = BackpackWrapper.fromStack(backpack);
+        BackpackWrapper backpackWrapper = BackpackWrapper.fromStackFluidAccess(backpack);
         return backpackWrapper.getUpgrade(TanksUpgrade.class).get();
     }
 

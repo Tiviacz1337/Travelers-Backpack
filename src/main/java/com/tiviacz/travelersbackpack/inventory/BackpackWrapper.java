@@ -50,6 +50,7 @@ import net.minecraft.world.level.Level;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Optional;
@@ -200,6 +201,11 @@ public class BackpackWrapper {
     //Create wrapper from the Backpack Stack
     public static BackpackWrapper fromStack(ItemStack backpackStack) {
         return new BackpackWrapper(backpackStack, OpenContext.ITEM, (Level)null);
+    }
+
+    //Create wrapper with upgrades only for fluid API
+    public static BackpackWrapper fromStackFluidAccess(ItemStack backpackStack) {
+        return new BackpackWrapper(backpackStack, OpenContext.ITEM, null, null, ComponentUtils.UPGRADES_ONLY.get());
     }
 
     public void setBackpackStack(ItemStack backpack) {
@@ -606,7 +612,7 @@ public class BackpackWrapper {
         if(getOpenContext().isBlockEntity()) return;
 
         //Sync stack in slot or hand
-        if(getOpenContext().isItem() && !getPlayersUsing().stream().filter(p -> !p.level().isClientSide).toList().isEmpty()) {
+        if(getOpenContext().isItem() && getPlayersUsing().stream().anyMatch(p -> !p.level().isClientSide)) {
             int slotIndex = this.index == -1 ? getPlayersUsing().get(0).getInventory().selected : this.index;
             PacketDistributor.sendToPlayer((ServerPlayer)this.getPlayersUsing().get(0), new ClientboundSyncItemStackPacket(getPlayersUsing().get(0).getId(), slotIndex, getBackpackStack(), ItemStackUtils.createDataComponentMap(getBackpackStack(), dataComponentTypes)));
             return;
@@ -614,7 +620,7 @@ public class BackpackWrapper {
         //Sync stack equipped in back slot
         if(TravelersBackpack.enableIntegration()) {
             //Sync backpack data on clients differently for integration, because of the way backpacks are handled
-            if(getOpenContext().isEquipped() && !getPlayersUsing().stream().filter(p -> !p.level().isClientSide).toList().isEmpty()) {
+            if(getOpenContext().isEquipped() && getPlayersUsing().stream().anyMatch(p -> !p.level().isClientSide)) {
                 for(Player player : getPlayersUsing()) {
                     PacketDistributor.sendToPlayer((ServerPlayer)player, new ClientboundSyncItemStackPacket(player.getId(), -1, getBackpackStack(), ItemStackUtils.createDataComponentMap(getBackpackStack(), dataComponentTypes)));
                 }
@@ -624,13 +630,18 @@ public class BackpackWrapper {
         //Sync attachment stack
         if(getBackpackOwner() != null) {
             DataComponentMap.Builder mapBuilder = DataComponentMap.builder();
-            ItemStack serverDataHolder = ComponentUtils.getWearingBackpack(getBackpackOwner()).copy();
+            ItemStack serverDataHolder = ComponentUtils.getWearingBackpack(getBackpackOwner());
+
+            //Reduce size only if heavy data is synced
+            List<DataComponentType> types = Arrays.asList(dataComponentTypes);
+            if(types.contains(ModDataComponents.BACKPACK_CONTAINER) || types.contains(ModDataComponents.SLOTS)) {
+                serverDataHolder = ItemStackUtils.reduceSize(serverDataHolder);
+            }
             for(DataComponentType type : dataComponentTypes) {
-                ItemStack serverDataHolderCopy = ItemStackUtils.reduceSize(serverDataHolder);
-                if(!serverDataHolderCopy.has(type)) {
+                if(!serverDataHolder.has(type)) {
                     continue;
                 }
-                mapBuilder.set(type, serverDataHolderCopy.get(type));
+                mapBuilder.set(type, serverDataHolder.get(type));
             }
             ComponentUtils.getComponent(getBackpackOwner()).ifPresent(data -> data.synchronise(mapBuilder.build()));
         }
@@ -837,7 +848,7 @@ public class BackpackWrapper {
     }
 
     public void requestScreenUpdate() {
-        if(!getPlayersUsing().isEmpty() && !getPlayersUsing().stream().filter(player -> player.level().isClientSide).toList().isEmpty()) {
+        if(getPlayersUsing().stream().anyMatch(player -> player.level().isClientSide)) {
             if(Minecraft.getInstance().screen instanceof BackpackScreen screen) {
                 screen.updateScreen(false);
             }
@@ -902,38 +913,16 @@ public class BackpackWrapper {
 
         if(player.isAlive() && ComponentUtils.isWearingBackpack(player)) {
             int ticks = (int)player.level().getGameTime();
-            if(BackpackAbilities.isOnList(BackpackAbilities.ITEM_ABILITIES_LIST, ComponentUtils.getWearingBackpack(player))) {
+            if(BackpackAbilities.ITEM_ABILITIES_LIST.contains(stack.getItem())) {
                 if(BackpackAbilities.isAbilityEnabledInConfig(stack)) {
                     if(stack.getOrDefault(ModDataComponents.ABILITY_ENABLED, TravelersBackpackConfig.getConfig().backpackAbilities.forceAbilityEnabled)) {
                         boolean decreaseCooldown = BackpackAbilities.ABILITIES.abilityTick(stack, player);
-                        if(stack.getOrDefault(ModDataComponents.COOLDOWN, 0) > 0) {
-                            BackpackWrapper wrapper;
-                            if(ticks % 100 == 0) {
-                                if(decreaseCooldown) {
-                                    wrapper = ComponentUtils.getBackpackWrapper(player, stack, ComponentUtils.NO_ITEMS.get());
-                                    int cooldown = wrapper.getCooldown();
-                                    if(player.level().isClientSide) return;
-                                    if(cooldown - 100 < 0) {
-                                        wrapper.setCooldown(0);
-                                    } else {
-                                        wrapper.setCooldown(cooldown - 100);
-                                    }
-                                }
-                            }
+                        if(decreaseCooldown && ticks % 100 == 0) {
+                            decreaseAbilityCooldown(stack, player);
                         }
                     } else { //Tick cooldown even if ability switched off
-                        if(stack.getOrDefault(ModDataComponents.COOLDOWN, 0) > 0) {
-                            BackpackWrapper wrapper;
-                            if(ticks % 100 == 0) {
-                                wrapper = ComponentUtils.getBackpackWrapper(player, stack, ComponentUtils.NO_ITEMS.get());
-                                int cooldown = wrapper.getCooldown();
-                                if(player.level().isClientSide) return;
-                                if(cooldown - 100 < 0) {
-                                    wrapper.setCooldown(0);
-                                } else {
-                                    wrapper.setCooldown(cooldown - 100);
-                                }
-                            }
+                        if(ticks % 100 == 0) {
+                            decreaseAbilityCooldown(stack, player);
                         }
                     }
                 }
@@ -961,5 +950,14 @@ public class BackpackWrapper {
                 }
             }
         }
+    }
+
+    private static void decreaseAbilityCooldown(ItemStack stack, Player player) {
+        if(player.level().isClientSide || stack.getOrDefault(ModDataComponents.COOLDOWN, 0) <= 0) {
+            return;
+        }
+        BackpackWrapper wrapper = ComponentUtils.getBackpackWrapper(player, stack, ComponentUtils.NO_ITEMS.get());
+        if(wrapper == null) return; //Carpet mod fix
+        wrapper.setCooldown(Math.max(0, wrapper.getCooldown() - 100));
     }
 }
