@@ -26,7 +26,6 @@ import net.minecraft.core.Holder;
 import net.minecraft.core.cauldron.CauldronInteraction;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.sounds.SoundEvents;
@@ -44,6 +43,7 @@ import net.minecraft.world.inventory.ClickAction;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.inventory.tooltip.TooltipComponent;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.item.component.ItemAttributeModifiers;
@@ -58,46 +58,18 @@ import net.minecraft.world.level.gameevent.GameEvent;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 
 public class TravelersBackpackItem extends BlockItem {
-    @Deprecated(forRemoval = true)
-    public final ResourceLocation texture;
+    public TravelersBackpackItem(Block block) {
+        this(new Item.Properties(), block);
+    }
 
-    public TravelersBackpackItem(Block block, Properties properties) {
+    public TravelersBackpackItem(Properties properties, Block block) {
         super(block, properties.stacksTo(1)
                 .component(ModDataComponents.TIER, 0)
                 .component(ModDataComponents.IS_VISIBLE, true));
-
-        //Texture location
-        this.texture = ResourceLocation.fromNamespaceAndPath(TravelersBackpack.MODID, "textures/model/" + "".toLowerCase(Locale.ENGLISH) + ".png");
-    }
-
-    public TravelersBackpackItem(Block block) {
-        this(block, "");
-    }
-
-    @Deprecated(forRemoval = true)
-    public TravelersBackpackItem(Block block, String name) {
-        this(block, ResourceLocation.fromNamespaceAndPath(TravelersBackpack.MODID, "textures/model/" + name.toLowerCase(Locale.ENGLISH) + ".png"));
-    }
-
-    @Deprecated(forRemoval = true)
-    public TravelersBackpackItem(Block block, ResourceLocation texture) {
-        super(block, new Properties().stacksTo(1)
-                .component(ModDataComponents.TIER, 0)
-                //.component(ModDataComponents.SLEEPING_BAG_COLOR, DyeColor.RED.getId())
-                .component(ModDataComponents.IS_VISIBLE, true));
-
-        //Texture location
-        this.texture = texture;
-    }
-
-    @Deprecated(forRemoval = true)
-    public ResourceLocation getBackpackTexture() {
-        return this.texture;
     }
 
     @Override
