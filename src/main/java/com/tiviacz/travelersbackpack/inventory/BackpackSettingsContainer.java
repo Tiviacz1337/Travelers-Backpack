@@ -51,14 +51,6 @@ public record BackpackSettingsContainer(ItemStack stack, Player player, OpenCont
         return buf;
     }
 
-    /**
-     * @deprecated Use {@link #saveSettingsExtraData(FriendlyByteBuf, OpenContext, int)} instead.
-     */
-    @Deprecated
-    public static FriendlyByteBuf saveSettingsExtraData(FriendlyByteBuf buf, int screenID, int index) {
-        return saveSettingsExtraData(buf, OpenContext.fromId(screenID), index);
-    }
-
     @Nullable
     @Override
     public AbstractContainerMenu createMenu(int pContainerId, Inventory pPlayerInventory, Player pPlayer) {
