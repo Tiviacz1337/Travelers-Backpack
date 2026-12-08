@@ -24,118 +24,118 @@ public class ModGlobalLootModifierProvider extends GlobalLootModifierProvider {
         //Abandoned Mineshaft
         this.add("abandoned_mineshaft_add_bat",
                 new AddItemModifier(new LootItemCondition[] {
-                        LootTableIdCondition.builder(ResourceLocation.parse("chests/abandoned_mineshaft")).build(),
+                        LootTableIdCondition.builder(new ResourceLocation("chests/abandoned_mineshaft")).build(),
                         LootItemRandomChanceCondition.randomChance(0.05F).build() },
                         ModItems.BAT_TRAVELERS_BACKPACK.get()));
         this.add("abandoned_mineshaft_add_standard",
                 new AddItemModifier(new LootItemCondition[] {
-                        LootTableIdCondition.builder(ResourceLocation.parse("chests/abandoned_mineshaft")).build(),
+                        LootTableIdCondition.builder(new ResourceLocation("chests/abandoned_mineshaft")).build(),
                         LootItemRandomChanceCondition.randomChance(0.06F).build() },
                         ModItems.STANDARD_TRAVELERS_BACKPACK.get()));
         this.add("abandoned_mineshaft_add_iron_tier_upgrade",
                 new AddItemModifier(new LootItemCondition[] {
-                        LootTableIdCondition.builder(ResourceLocation.parse("chests/abandoned_mineshaft")).build(),
+                        LootTableIdCondition.builder(new ResourceLocation("chests/abandoned_mineshaft")).build(),
                         LootItemRandomChanceCondition.randomChance(0.05F).build() },
                         ModItems.IRON_TIER_UPGRADE.get()));
         this.add("abandoned_mineshaft_add_gold_tier_upgrade",
                 new AddItemModifier(new LootItemCondition[] {
-                        LootTableIdCondition.builder(ResourceLocation.parse("chests/abandoned_mineshaft")).build(),
+                        LootTableIdCondition.builder(new ResourceLocation("chests/abandoned_mineshaft")).build(),
                         LootItemRandomChanceCondition.randomChance(0.04F).build() },
                         ModItems.GOLD_TIER_UPGRADE.get()));
 
         //Pillager Outpost
         this.add("pillager_outpost_add_iron_golem",
                 new AddItemModifier(new LootItemCondition[] {
-                        LootTableIdCondition.builder(ResourceLocation.parse("chests/pillager_outpost")).build(),
+                        LootTableIdCondition.builder(new ResourceLocation("chests/pillager_outpost")).build(),
                         LootItemRandomChanceCondition.randomChance(0.06F).build() },
                         ModItems.IRON_GOLEM_TRAVELERS_BACKPACK.get()));
 
         //Simple Dungeon
         this.add("simple_dungeon_add_standard",
                 new AddItemModifier(new LootItemCondition[] {
-                        LootTableIdCondition.builder(ResourceLocation.parse("chests/simple_dungeon")).build(),
+                        LootTableIdCondition.builder(new ResourceLocation("chests/simple_dungeon")).build(),
                         LootItemRandomChanceCondition.randomChance(0.06F).build() },
                         ModItems.STANDARD_TRAVELERS_BACKPACK.get()));
         this.add("simple_dungeon_add_iron_tier_upgrade",
                 new AddItemModifier(new LootItemCondition[] {
-                        LootTableIdCondition.builder(ResourceLocation.parse("chests/simple_dungeon")).build(),
+                        LootTableIdCondition.builder(new ResourceLocation("chests/simple_dungeon")).build(),
                         LootItemRandomChanceCondition.randomChance(0.05F).build() },
                         ModItems.IRON_TIER_UPGRADE.get()));
 
         //Desert Pyramid
         this.add("desert_pyramid_add_standard",
                 new AddItemModifier(new LootItemCondition[] {
-                        LootTableIdCondition.builder(ResourceLocation.parse("chests/desert_pyramid")).build(),
+                        LootTableIdCondition.builder(new ResourceLocation("chests/desert_pyramid")).build(),
                         LootItemRandomChanceCondition.randomChance(0.06F).build() },
                         ModItems.STANDARD_TRAVELERS_BACKPACK.get()));
         this.add("desert_pyramid_add_iron_tier_upgrade",
                 new AddItemModifier(new LootItemCondition[] {
-                        LootTableIdCondition.builder(ResourceLocation.parse("chests/desert_pyramid")).build(),
+                        LootTableIdCondition.builder(new ResourceLocation("chests/desert_pyramid")).build(),
                         LootItemRandomChanceCondition.randomChance(0.05F).build() },
                         ModItems.IRON_TIER_UPGRADE.get()));
         this.add("desert_pyramid_add_gold_tier_upgrade",
                 new AddItemModifier(new LootItemCondition[] {
-                        LootTableIdCondition.builder(ResourceLocation.parse("chests/desert_pyramid")).build(),
+                        LootTableIdCondition.builder(new ResourceLocation("chests/desert_pyramid")).build(),
                         LootItemRandomChanceCondition.randomChance(0.04F).build() },
                         ModItems.GOLD_TIER_UPGRADE.get()));
 
         //Shipwreck Treasure
         this.add("shipwreck_treasure_add_iron_tier_upgrade",
                 new AddItemModifier(new LootItemCondition[] {
-                        LootTableIdCondition.builder(ResourceLocation.parse("chests/shipwreck_treasure")).build(),
+                        LootTableIdCondition.builder(new ResourceLocation("chests/shipwreck_treasure")).build(),
                         LootItemRandomChanceCondition.randomChance(0.06F).build() },
                         ModItems.IRON_TIER_UPGRADE.get()));
         this.add("shipwreck_treasure_add_gold_tier_upgrade",
                 new AddItemModifier(new LootItemCondition[] {
-                        LootTableIdCondition.builder(ResourceLocation.parse("chests/shipwreck_treasure")).build(),
+                        LootTableIdCondition.builder(new ResourceLocation("chests/shipwreck_treasure")).build(),
                         LootItemRandomChanceCondition.randomChance(0.05F).build() },
                         ModItems.GOLD_TIER_UPGRADE.get()));
 
         //Woodland Mansion
         this.add("woodland_mansion_add_iron_tier_upgrade",
                 new AddItemModifier(new LootItemCondition[] {
-                        LootTableIdCondition.builder(ResourceLocation.parse("chests/woodland_mansion")).build(),
+                        LootTableIdCondition.builder(new ResourceLocation("chests/woodland_mansion")).build(),
                         LootItemRandomChanceCondition.randomChance(0.06F).build() },
                         ModItems.IRON_TIER_UPGRADE.get()));
         this.add("woodland_mansion_add_gold_tier_upgrade",
                 new AddItemModifier(new LootItemCondition[] {
-                        LootTableIdCondition.builder(ResourceLocation.parse("chests/woodland_mansion")).build(),
+                        LootTableIdCondition.builder(new ResourceLocation("chests/woodland_mansion")).build(),
                         LootItemRandomChanceCondition.randomChance(0.05F).build() },
                         ModItems.GOLD_TIER_UPGRADE.get()));
 
         //Nether Bridge
         this.add("nether_bridge_add_iron_tier_upgrade",
                 new AddItemModifier(new LootItemCondition[] {
-                        LootTableIdCondition.builder(ResourceLocation.parse("chests/nether_bridge")).build(),
+                        LootTableIdCondition.builder(new ResourceLocation("chests/nether_bridge")).build(),
                         LootItemRandomChanceCondition.randomChance(0.07F).build() },
                         ModItems.IRON_TIER_UPGRADE.get()));
         this.add("nether_bridge_add_gold_tier_upgrade",
                 new AddItemModifier(new LootItemCondition[] {
-                        LootTableIdCondition.builder(ResourceLocation.parse("chests/nether_bridge")).build(),
+                        LootTableIdCondition.builder(new ResourceLocation("chests/nether_bridge")).build(),
                         LootItemRandomChanceCondition.randomChance(0.06F).build() },
                         ModItems.GOLD_TIER_UPGRADE.get()));
 
         //Bastion Treasure
         this.add("bastion_treasure_add_iron_tier_upgrade",
                 new AddItemModifier(new LootItemCondition[] {
-                        LootTableIdCondition.builder(ResourceLocation.parse("chests/bastion_treasure")).build(),
+                        LootTableIdCondition.builder(new ResourceLocation("chests/bastion_treasure")).build(),
                         LootItemRandomChanceCondition.randomChance(0.07F).build() },
                         ModItems.IRON_TIER_UPGRADE.get()));
         this.add("bastion_treasure_add_gold_tier_upgrade",
                 new AddItemModifier(new LootItemCondition[] {
-                        LootTableIdCondition.builder(ResourceLocation.parse("chests/bastion_treasure")).build(),
+                        LootTableIdCondition.builder(new ResourceLocation("chests/bastion_treasure")).build(),
                         LootItemRandomChanceCondition.randomChance(0.06F).build() },
                         ModItems.GOLD_TIER_UPGRADE.get()));
 
         //Endcity Treasure
         this.add("end_city_treasure_add_gold_tier_upgrade",
                 new AddItemModifier(new LootItemCondition[] {
-                        LootTableIdCondition.builder(ResourceLocation.parse("chests/end_city_treasure")).build(),
+                        LootTableIdCondition.builder(new ResourceLocation("chests/end_city_treasure")).build(),
                         LootItemRandomChanceCondition.randomChance(0.07F).build() },
                         ModItems.GOLD_TIER_UPGRADE.get()));
         this.add("end_city_treasure_add_diamond_tier_upgrade",
                 new AddItemModifier(new LootItemCondition[] {
-                        LootTableIdCondition.builder(ResourceLocation.parse("chests/end_city_treasure")).build(),
+                        LootTableIdCondition.builder(new ResourceLocation("chests/end_city_treasure")).build(),
                         LootItemRandomChanceCondition.randomChance(0.06F).build() },
                         ModItems.DIAMOND_TIER_UPGRADE.get()));
 
