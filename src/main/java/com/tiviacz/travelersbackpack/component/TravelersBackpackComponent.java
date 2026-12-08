@@ -1,11 +1,9 @@
 package com.tiviacz.travelersbackpack.component;
 
-import com.mojang.datafixers.util.Pair;
-import com.tiviacz.travelersbackpack.init.ModDataHelper;
 import com.tiviacz.travelersbackpack.inventory.BackpackWrapper;
 import com.tiviacz.travelersbackpack.inventory.OpenContext;
 import com.tiviacz.travelersbackpack.items.TravelersBackpackItem;
-import com.tiviacz.travelersbackpack.util.NbtHelper;
+import com.tiviacz.travelersbackpack.util.ItemStackUtils;
 import dev.onyxstudios.cca.api.v3.component.ComponentProvider;
 import net.fabricmc.fabric.api.networking.v1.PlayerLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -14,9 +12,6 @@ import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-
-import java.util.ArrayList;
-import java.util.List;
 
 public class TravelersBackpackComponent implements ITravelersBackpack {
     private final String BACKPACK = "Wearable";
@@ -167,29 +162,7 @@ public class TravelersBackpackComponent implements ITravelersBackpack {
     }
 
     public void writeSyncPacket(ItemStack backpack, FriendlyByteBuf buf, ServerPlayer recipient, boolean removeData) {
-        ItemStack backpackCopy = backpack.copy();
-        if(backpackCopy.hasTag()) {
-            backpackCopy.getTag().remove(ModDataHelper.BACKPACK_CONTAINER);
-        }
-        //Client needs only visual representation, no need to send the whole data
-        if(backpackCopy.hasTag() && backpackCopy.getTag().contains(ModDataHelper.MEMORY_SLOTS)) {
-            List<Pair<Integer, Pair<ItemStack, Boolean>>> memorizedStacksHeavy = NbtHelper.get(backpackCopy, ModDataHelper.MEMORY_SLOTS);
-            List<Pair<Integer, Pair<ItemStack, Boolean>>> reduced = new ArrayList<>();
-
-            for(Pair<Integer, Pair<ItemStack, Boolean>> outerPair : memorizedStacksHeavy) {
-                int index = outerPair.getFirst();
-                ItemStack innerStack = outerPair.getSecond().getFirst().copy();
-                boolean matchComponents = outerPair.getSecond().getSecond();
-                if(matchComponents) {
-                    innerStack = new ItemStack(innerStack.getItem(), innerStack.getCount());
-                }
-                if(innerStack.isEmpty()) {
-                    continue;
-                }
-                reduced.add(Pair.of(index, Pair.of(innerStack, matchComponents)));
-            }
-            NbtHelper.set(backpack, ModDataHelper.MEMORY_SLOTS, reduced);
-        }
+        ItemStack backpackCopy = ItemStackUtils.reduceSize(backpack);
         buf.writeInt(0);
         buf.writeBoolean(removeData);
         buf.writeItem(backpackCopy);

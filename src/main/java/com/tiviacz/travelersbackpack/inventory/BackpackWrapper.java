@@ -602,7 +602,7 @@ public class BackpackWrapper {
                 builder.put(key, serverDataHolder.getTag().get(key).copy());
             }
             int slotIndex = this.index == -1 ? getPlayersUsing().get(0).getInventory().selected : this.index;
-            PacketDistributorHelper.sendToPlayer((ServerPlayer)this.getPlayersUsing().get(0), new ClientboundSyncItemStackPacket(getPlayersUsing().get(0).getId(), slotIndex, getBackpackStack(), builder));
+            PacketDistributorHelper.sendToPlayer((ServerPlayer)this.getPlayersUsing().get(0), new ClientboundSyncItemStackPacket(getPlayersUsing().get(0).getId(), slotIndex, getBackpackStack().getItem(), builder));
             return;
         }
         //Sync stack equipped in back slot
@@ -621,7 +621,7 @@ public class BackpackWrapper {
                         if(!serverDataHolder.getTag().contains(key)) continue;
                         builder.put(key, serverDataHolder.getTag().get(key).copy());
                     }
-                    PacketDistributorHelper.sendToPlayer((ServerPlayer)player, new ClientboundSyncItemStackPacket(player.getId(), -1, getBackpackStack(), builder));
+                    PacketDistributorHelper.sendToPlayer((ServerPlayer)player, new ClientboundSyncItemStackPacket(player.getId(), -1, getBackpackStack().getItem(), builder));
                 }
             }
             return;
