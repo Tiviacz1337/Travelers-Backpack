@@ -88,12 +88,6 @@ public class StonecutterUpgrade extends UpgradeBase<StonecutterUpgrade> implemen
         }
     }
 
-    @Override
-    @OnlyIn(Dist.CLIENT)
-    public WidgetBase<BackpackScreen> createWidget(BackpackScreen screen, int x, int y) {
-        return new StonecutterWidget(screen, this, new Point(screen.getGuiLeft() + x, screen.getGuiTop() + y));
-    }
-
     public void registerUpdateListener(Runnable slotUpdateListener) {
         this.slotUpdateListener = slotUpdateListener;
     }
@@ -105,6 +99,12 @@ public class StonecutterUpgrade extends UpgradeBase<StonecutterUpgrade> implemen
         if(slot >= contents.getItems().size()) return;
         ItemStack stack = contents.getItems().get(slot);
         this.selectedRecipeIndex = stack.getOrDefault(ModDataComponents.INDEX, -1);
+    }
+
+    @Override
+    @OnlyIn(Dist.CLIENT)
+    public WidgetBase<BackpackScreen> createWidget(BackpackScreen screen, int x, int y) {
+        return new StonecutterWidget(screen, this, new Point(screen.getGuiLeft() + x, screen.getGuiTop() + y));
     }
 
     @Override
@@ -189,6 +189,10 @@ public class StonecutterUpgrade extends UpgradeBase<StonecutterUpgrade> implemen
 
     @Override
     public boolean clickMenuButton(Player player, int buttonId) {
+        if(this.selectedRecipeIndex == buttonId) {
+            return false;
+        }
+
         if(this.isValidRecipeIndex(buttonId)) {
             this.selectedRecipeIndex = buttonId;
             this.setupResultSlot(buttonId);
