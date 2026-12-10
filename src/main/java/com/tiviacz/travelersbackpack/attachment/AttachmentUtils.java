@@ -4,6 +4,7 @@ import com.tiviacz.travelersbackpack.TravelersBackpack;
 import com.tiviacz.travelersbackpack.init.ModAttachmentTypes;
 import com.tiviacz.travelersbackpack.inventory.BackpackWrapper;
 import com.tiviacz.travelersbackpack.item.TravelersBackpackItem;
+import com.tiviacz.travelersbackpack.item.upgrade.UpgradeItem;
 import com.tiviacz.travelersbackpack.network.ClientboundSyncAttachmentPacket;
 import eu.pb4.trinkets.api.TrinketsApi;
 import net.fabricmc.fabric.api.entity.event.v1.ServerEntityLevelChangeEvents;
@@ -18,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 public class AttachmentUtils {
@@ -120,6 +122,8 @@ public class AttachmentUtils {
     public static final Supplier<int[]> STORAGE_ONLY = () -> new int[]{1, 0, 0};
     public static final Supplier<int[]> UPGRADES_ONLY = () -> new int[]{0, 1, 0};
     public static final Supplier<int[]> TOOLS_ONLY = () -> new int[]{0, 0, 1};
+
+    public static final Predicate<UpgradeItem> ALL_UPGRADES = upgradeItem -> true;
 
     //Situational wrapper
     @Nullable
