@@ -154,14 +154,18 @@ public class StonecutterUpgrade extends UpgradeBase<StonecutterUpgrade> implemen
 
     private void setupRecipeList(ItemStack item) {
         this.resultSlot.set(ItemStack.EMPTY);
-        if(!item.isEmpty()) {
-            this.recipesForInput = this.level.get().recipeAccess().stonecutterRecipes().selectByInput(item);
+        Level level = this.level.get();
+        if(!item.isEmpty() && level != null) {
+            this.recipesForInput = level.recipeAccess().stonecutterRecipes().selectByInput(item);
 
             //Display result of selected recipe from data holder
             if(this.isValidRecipeIndex(this.selectedRecipeIndex) && this.resultSlot.getItem().isEmpty()) {
                 this.setupResultSlot(this.selectedRecipeIndex);
             }
         } else {
+            if(level == null) {
+                this.input = ItemStack.EMPTY;
+            }
             this.recipesForInput = SelectableRecipe.SingleInputSet.empty();
         }
     }
