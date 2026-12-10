@@ -3,6 +3,7 @@ package com.tiviacz.travelersbackpack.component;
 import com.tiviacz.travelersbackpack.TravelersBackpack;
 import com.tiviacz.travelersbackpack.inventory.BackpackWrapper;
 import com.tiviacz.travelersbackpack.items.TravelersBackpackItem;
+import com.tiviacz.travelersbackpack.items.upgrades.UpgradeItem;
 import dev.emi.trinkets.api.TrinketsApi;
 import dev.onyxstudios.cca.api.v3.component.ComponentKey;
 import dev.onyxstudios.cca.api.v3.component.ComponentRegistry;
@@ -18,6 +19,7 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.Optional;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 public class ComponentUtils implements EntityComponentInitializer {
@@ -114,6 +116,8 @@ public class ComponentUtils implements EntityComponentInitializer {
     public static final Supplier<int[]> STORAGE_ONLY = () -> new int[]{1, 0, 0};
     public static final Supplier<int[]> UPGRADES_ONLY = () -> new int[]{0, 1, 0};
     public static final Supplier<int[]> TOOLS_ONLY = () -> new int[]{0, 0, 1};
+
+    public static final Predicate<UpgradeItem> ALL_UPGRADES = upgradeItem -> true;
 
     @Nullable
     public static BackpackWrapper getBackpackWrapper(Player player, int[] dataLoad) {
