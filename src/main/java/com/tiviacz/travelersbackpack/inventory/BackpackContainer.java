@@ -15,12 +15,12 @@ import net.minecraft.world.item.ItemStack;
 import org.jetbrains.annotations.Nullable;
 
 public record BackpackContainer(ItemStack stack, Player player, OpenContext openContext, int index) {
-    public static ModScreenHandlerTypes.ItemScreenData saveExtraData(@Nullable Player target, int openContext) {
-        return new ModScreenHandlerTypes.ItemScreenData(openContext, target == null ? -1 : target.getId());
+    public static ModScreenHandlerTypes.ItemScreenData saveExtraData(@Nullable Player target, OpenContext openContext) {
+        return new ModScreenHandlerTypes.ItemScreenData(openContext.getId(), target == null ? -1 : target.getId());
     }
 
-    public static ModScreenHandlerTypes.ItemScreenData saveExtraData(int index, int openContext) {
-        return new ModScreenHandlerTypes.ItemScreenData(openContext, index);
+    public static ModScreenHandlerTypes.ItemScreenData saveExtraData(int index, OpenContext openContext) {
+        return new ModScreenHandlerTypes.ItemScreenData(openContext.getId(), index);
     }
 
     //Component
@@ -43,7 +43,7 @@ public record BackpackContainer(ItemStack stack, Player player, OpenContext open
 
                 @Override
                 public ModScreenHandlerTypes.ItemScreenData getScreenOpeningData(ServerPlayer player) {
-                    return saveExtraData(null, openContext.getId());
+                    return saveExtraData(null, openContext);
                 }
             });
         }
@@ -74,7 +74,7 @@ public record BackpackContainer(ItemStack stack, Player player, OpenContext open
 
                 @Override
                 public ModScreenHandlerTypes.ItemScreenData getScreenOpeningData(ServerPlayer player) {
-                    return saveExtraData(index, openContext.getId());
+                    return saveExtraData(index, openContext);
                 }
             });
         }
@@ -100,7 +100,7 @@ public record BackpackContainer(ItemStack stack, Player player, OpenContext open
 
                 @Override
                 public ModScreenHandlerTypes.ItemScreenData getScreenOpeningData(ServerPlayer player) {
-                    return saveExtraData(targetPlayer, openContext.getId());
+                    return saveExtraData(targetPlayer, openContext);
                 }
             });
         }
