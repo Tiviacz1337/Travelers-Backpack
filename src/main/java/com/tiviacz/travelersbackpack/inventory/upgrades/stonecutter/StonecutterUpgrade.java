@@ -79,7 +79,7 @@ public class StonecutterUpgrade extends UpgradeBase<StonecutterUpgrade> implemen
         };
 
         ItemStack slotStack = this.stonecutterHandler.getStackInSlot(0);
-        if(/*level.get() != null &&*/ !slotStack.isEmpty()) {
+        if(!slotStack.isEmpty()) {
             this.slotsChanged(slotStack);
             if(this.isValidRecipeIndex(this.selectedRecipeIndex)) {
                 this.setupResultSlot(this.selectedRecipeIndex);
