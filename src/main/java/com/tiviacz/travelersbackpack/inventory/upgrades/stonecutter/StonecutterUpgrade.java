@@ -30,7 +30,6 @@ import net.minecraft.world.level.Level;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 import java.util.function.Supplier;
 
 public class StonecutterUpgrade extends UpgradeBase<StonecutterUpgrade> implements IMoveSelector {
@@ -79,7 +78,7 @@ public class StonecutterUpgrade extends UpgradeBase<StonecutterUpgrade> implemen
         };
 
         ItemStack slotStack = this.stonecutterHandler.getStackInSlot(0);
-        if(/*level.get() != null &&*/ !slotStack.isEmpty()) {
+        if(!slotStack.isEmpty()) {
             this.slotsChanged(slotStack);
             if(this.isValidRecipeIndex(this.selectedRecipeIndex)) {
                 this.setupResultSlot(this.selectedRecipeIndex);
@@ -206,20 +205,19 @@ public class StonecutterUpgrade extends UpgradeBase<StonecutterUpgrade> implemen
     }
 
     public void setupResultSlot(int index) {
-        Optional<StonecutterRecipe> usedRecipe;
-        if(!this.recipes.isEmpty() && this.isValidRecipeIndex(index)) {
-            usedRecipe = Optional.of(this.recipes.get(index));
+        if (!this.recipes.isEmpty() && this.isValidRecipeIndex(index)) {
+            StonecutterRecipe recipe = this.recipes.get(index);
+            ItemStack itemstack = recipe.assemble(new SimpleContainer(this.stonecutterHandler.getStackInSlot(0)), this.level.get().registryAccess());
+            if (itemstack.isItemEnabled(this.level.get().enabledFeatures())) {
+                this.resultContainer.setRecipeUsed(recipe);
+                this.resultSlot.set(itemstack);
+            } else {
+                this.resultSlot.set(ItemStack.EMPTY);
+            }
         } else {
-            usedRecipe = Optional.empty();
+            this.resultSlot.set(ItemStack.EMPTY);
         }
 
-        usedRecipe.ifPresentOrElse(recipe -> {
-            this.resultContainer.setRecipeUsed(recipe);
-            this.resultSlot.set(recipe.assemble(new SimpleContainer(this.stonecutterHandler.getStackInSlot(0)), this.level.get().registryAccess()));
-        }, () -> {
-            this.resultSlot.set(ItemStack.EMPTY);
-            this.resultContainer.setRecipeUsed(null);
-        });
         //this.broadcastChanges();
     }
 }
