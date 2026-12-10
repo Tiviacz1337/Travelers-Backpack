@@ -174,7 +174,7 @@ public class UpgradeManager {
         AtomicBoolean atomic = new AtomicBoolean(false);
         ItemStack upgradeStack = StacksHandlerUtils.getStackInSlot(getUpgradesHandler(), slot);
         if(upgradeStack.getItem() instanceof UpgradeItem upgradeItem) {
-            if(canAddUpgrade(upgradeItem)) {
+            if(canAddUpgrade(upgradeItem) && getWrapper().getUpgradeFilter().test(upgradeItem)) {
                 upgradeItem.getUpgrade().apply(this, slot, upgradeStack).ifPresent(upgrade -> {
                     upgrade.lastTabOpened = upgrade.isTabOpened();
                     upgrade.lastTagSelector = isTagSelector(upgrade);
