@@ -52,6 +52,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.function.Supplier;
 
 public class BackpackWrapper {
@@ -76,6 +77,7 @@ public class BackpackWrapper {
     //Storage, Upgrades, Tools
     //0 - off, 1 - on
     public int[] dataLoad = new int[]{1, 1, 1};
+    private Predicate<UpgradeItem> upgradeFilter = upgradeItem -> true;
 
     public Runnable saveHandler = () -> {
     };
@@ -123,6 +125,12 @@ public class BackpackWrapper {
 
     //Custom data context
     public BackpackWrapper(ItemStack stack, OpenContext openContext, @Nullable Player player, @Nullable Level level, int[] dataLoad) {
+        this(stack, openContext, player, level, dataLoad, upgradeItem -> true);
+    }
+
+    //Custom data context with upgrade filter
+    public BackpackWrapper(ItemStack stack, OpenContext openContext, @Nullable Player player, @Nullable Level level, int[] dataLoad, Predicate<UpgradeItem> upgradeFilter) {
+        this.upgradeFilter = upgradeFilter;
         if(player != null) {
             addUser(player);
             setLevel(player::level);
@@ -189,9 +197,13 @@ public class BackpackWrapper {
         return new BackpackWrapper(backpackStack, OpenContext.ITEM, (Level)null);
     }
 
-    //Create wrapper with upgrades only for fluid API
+    //Create wrapper with tanks upgrade only for fluid API
     public static BackpackWrapper fromStackFluidAccess(ItemStack backpackStack) {
-        return new BackpackWrapper(backpackStack, OpenContext.ITEM, null, null, ComponentUtils.UPGRADES_ONLY.get());
+        return new BackpackWrapper(backpackStack, OpenContext.ITEM, null, null, ComponentUtils.UPGRADES_ONLY.get(), upgradeItem -> upgradeItem instanceof TanksUpgradeItem);
+    }
+
+    public Predicate<UpgradeItem> getUpgradeFilter() {
+        return this.upgradeFilter;
     }
 
     public void setBackpackStack(ItemStack backpack) {
