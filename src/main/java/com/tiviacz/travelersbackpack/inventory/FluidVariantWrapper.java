@@ -60,16 +60,10 @@ public record FluidVariantWrapper(FluidVariant fluidVariant, long amount) {
     }
 
     public FluidVariantWrapper copyWithAmount(long amount) {
-        if(this.isEmpty()) {
+        if(this.isEmpty() || amount <= 0) {
             return blank();
-        } else {
-            if(amount <= 0) {
-                return blank();
-            }
-            FluidVariantWrapper fluidVariant = this.copy();
-            fluidVariant.setAmount(amount);
-            return fluidVariant;
         }
+        return this.setAmount(amount);
     }
 
     public FluidVariantWrapper copy() {
