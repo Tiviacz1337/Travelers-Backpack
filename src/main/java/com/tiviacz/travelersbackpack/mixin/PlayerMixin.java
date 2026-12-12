@@ -23,6 +23,7 @@ import net.minecraft.world.level.storage.ValueInput;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.Unique;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
@@ -41,13 +42,15 @@ public abstract class PlayerMixin extends LivingEntity {
         super(entityType, level);
     }
 
-    private static long nextBackpackCountCheck = 0;
+    @Unique
+    private long nextBackpackCountCheck;
     private static final int BACKPACK_COUNT_CHECK_COOLDOWN = 100;
 
     /**
      * Ability removal for attribute modifiers
      */
-    private static boolean checkAbilitiesForRemoval = true;
+    @Unique
+    private boolean checkAbilitiesForRemoval = true;
 
     @Inject(at = @At(value = "TAIL"), method = "tick")
     private void abilityTick(CallbackInfo info) {
