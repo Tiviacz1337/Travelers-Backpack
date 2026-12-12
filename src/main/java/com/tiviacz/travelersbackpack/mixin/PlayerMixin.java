@@ -44,46 +44,40 @@ public abstract class PlayerMixin extends LivingEntity {
     private static long nextBackpackCountCheck = 0;
     private static final int BACKPACK_COUNT_CHECK_COOLDOWN = 100;
 
-    /**
-     * Ability removal for attribute modifiers
-     */
-    private static boolean checkAbilitiesForRemoval = true;
-
     @Inject(at = @At(value = "TAIL"), method = "tick")
     private void abilityTick(CallbackInfo info) {
-        if(this instanceof Object) {
-            if((Object)this instanceof Player player) {
-                ItemStack backpack = ComponentUtils.getWearingBackpack(player);
-                if(!backpack.isEmpty()) {
-                    BackpackWrapper.tick(backpack, player, false);
-                }
-                if(TravelersBackpackConfig.getConfig().backpackAbilities.enableBackpackAbilities && BackpackAbilities.isOnList(BackpackAbilities.ITEM_ABILITIES_LIST, backpack)) {
-                    if(!checkAbilitiesForRemoval && BackpackAbilities.isOnList(BackpackAbilities.ITEM_ABILITIES_REMOVAL_LIST, backpack))
-                        checkAbilitiesForRemoval = true;
-                }
-                if(checkAbilitiesForRemoval && !player.level().isClientSide && (backpack.isEmpty() || !TravelersBackpackConfig.getConfig().backpackAbilities.enableBackpackAbilities)) {
+        if((Object)this instanceof Player player) {
+            ItemStack backpack = ComponentUtils.getWearingBackpack(player);
+
+            if(!backpack.isEmpty()) {
+                BackpackWrapper.tick(backpack, player, false);
+            }
+
+            if(player.level().isClientSide) return;
+
+            if(player.tickCount % 20 == 0) {
+                if(backpack.isEmpty() || !BackpackAbilities.isAbilityEnabledInConfig(backpack)) {
                     ServerActions.runAbilitiesRemoval(player);
-                    checkAbilitiesForRemoval = false;
+                }
+            }
+
+            //Slowness
+            if(TravelersBackpackConfig.getConfig().slownessDebuff.tooManyBackpacksSlowness && !player.isCreative()) {
+                if(nextBackpackCountCheck > player.level().getGameTime()) {
+                    return;
                 }
 
-                //Slowness
-                if(TravelersBackpackConfig.getConfig().slownessDebuff.tooManyBackpacksSlowness && !player.isCreative()) {
-                    if(nextBackpackCountCheck > player.level().getGameTime()) {
-                        return;
-                    }
+                nextBackpackCountCheck = player.level().getGameTime() + BACKPACK_COUNT_CHECK_COOLDOWN;
 
-                    nextBackpackCountCheck = player.level().getGameTime() + BACKPACK_COUNT_CHECK_COOLDOWN;
+                AtomicInteger numberOfBackpacks = checkBackpacksForSlowness(player);
 
-                    AtomicInteger numberOfBackpacks = checkBackpacksForSlowness(player);
+                if(numberOfBackpacks.get() == 0) return;
 
-                    if(numberOfBackpacks.get() == 0) return;
+                int maxNumberOfBackpacks = TravelersBackpackConfig.getConfig().slownessDebuff.maxNumberOfBackpacks;
 
-                    int maxNumberOfBackpacks = TravelersBackpackConfig.getConfig().slownessDebuff.maxNumberOfBackpacks;
-
-                    if(numberOfBackpacks.get() > maxNumberOfBackpacks) {
-                        int numberOfSlownessLevels = Math.min(10, (int)Math.ceil((numberOfBackpacks.get() - maxNumberOfBackpacks) * TravelersBackpackConfig.getConfig().slownessDebuff.slownessPerExcessedBackpack));
-                        player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, BACKPACK_COUNT_CHECK_COOLDOWN * 2, numberOfSlownessLevels - 1, false, false));
-                    }
+                if(numberOfBackpacks.get() > maxNumberOfBackpacks) {
+                    int numberOfSlownessLevels = Math.min(10, (int)Math.ceil((numberOfBackpacks.get() - maxNumberOfBackpacks) * TravelersBackpackConfig.getConfig().slownessDebuff.slownessPerExcessedBackpack));
+                    player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, BACKPACK_COUNT_CHECK_COOLDOWN * 2, numberOfSlownessLevels - 1, false, false));
                 }
             }
         }
@@ -92,12 +86,10 @@ public abstract class PlayerMixin extends LivingEntity {
     @Inject(at = @At(value = "HEAD"), method = "attack")
     private void attack(Entity target, CallbackInfo ci) {
         if(TravelersBackpackConfig.getConfig().backpackAbilities.enableBackpackAbilities) {
-            if(this instanceof Object) {
-                if((Object)this instanceof Player player) {
-                    BackpackAbilities.beeAbility(player, target);
-                    BackpackAbilities.witherAbility(player, target);
-                    BackpackAbilities.wardenAbility(player, target);
-                }
+            if((Object)this instanceof Player player) {
+                BackpackAbilities.beeAbility(player, target);
+                BackpackAbilities.witherAbility(player, target);
+                BackpackAbilities.wardenAbility(player, target);
             }
         }
     }

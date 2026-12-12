@@ -311,10 +311,13 @@ public class BackpackAbilities {
 
     public void attributeAbility(Player player, boolean isRemoval, Attribute attribute, AttributeModifier modifier) {
         AttributeInstance armor = player.getAttribute(attribute);
-        if(isRemoval && armor != null && armor.hasModifier(modifier)) {
+        if(armor == null) return;
+
+        boolean hasModifier = armor.hasModifier(modifier);
+
+        if(isRemoval && hasModifier) {
             armor.removePermanentModifier(modifier.getId());
-        }
-        if(!isRemoval && armor != null && !armor.hasModifier(modifier)) {
+        } else if(!isRemoval && !hasModifier) {
             armor.addPermanentModifier(modifier);
         }
     }
