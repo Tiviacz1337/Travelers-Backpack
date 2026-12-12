@@ -83,15 +83,17 @@ public class MagnetUpgrade extends FilterUpgradeBase<MagnetUpgrade, MagnetFilter
                 item -> item.isAlive() && (!level.isClientSide() || item.tickCount > 1) &&
                         (item.getOwner() == null || (!item.getOwner().equals(player) || item.tickCount > 80)) &&
                         !item.getItem().isEmpty() /*!item.getEntityData().getPersistentData().contains("PreventRemoteMovement")*/ && this.getFilterSettings().matchesFilter(player, item.getItem()));
-        items.forEach(item -> {
-            if(player == null) {
-                Direction backpackDirection = level.getBlockState(BlockPos.containing(pos)).getValue(TravelersBackpackBlock.FACING);
-                item.setPos(pos.relative(backpackDirection, 1.0D));
-            } else {
-                item.setPos(pos.x(), pos.y(), pos.z());
-            }
+        if(items.isEmpty()) return;
+
+        Vec3 destination = pos;
+        if(player == null) {
+            Direction backpackDirection = level.getBlockState(BlockPos.containing(pos)).getValue(TravelersBackpackBlock.FACING);
+            destination = pos.relative(backpackDirection, 1.0D);
+        }
+        for(ItemEntity item : items) {
+            item.setPos(destination);
             item.setNoPickUpDelay();
-        });
+        }
     }
 
     @Override
