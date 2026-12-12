@@ -6,9 +6,6 @@ import com.tiviacz.travelersbackpack.component.ComponentUtils;
 import com.tiviacz.travelersbackpack.config.TravelersBackpackConfig;
 import com.tiviacz.travelersbackpack.init.ModItems;
 import com.tiviacz.travelersbackpack.inventory.BackpackWrapper;
-import com.tiviacz.travelersbackpack.item.TravelersBackpackItem;
-import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -24,8 +21,6 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-import java.util.concurrent.atomic.AtomicInteger;
-
 @Mixin(Player.class)
 public abstract class PlayerMixin extends LivingEntity {
     @Shadow
@@ -36,9 +31,6 @@ public abstract class PlayerMixin extends LivingEntity {
         super(entityType, level);
     }
 
-    private static long nextBackpackCountCheck = 0;
-    private static final int BACKPACK_COUNT_CHECK_COOLDOWN = 100;
-
     @Inject(at = @At(value = "TAIL"), method = "tick")
     private void abilityTick(CallbackInfo info) {
         if((Object)this instanceof Player player) {
@@ -48,32 +40,10 @@ public abstract class PlayerMixin extends LivingEntity {
                 BackpackWrapper.tick(backpack, player, false);
             }
 
-            if(player.level().isClientSide) return;
+            if(player.level().isClientSide || player.tickCount % 20 != 0) return;
 
-            if(player.tickCount % 20 == 0) {
-                if(backpack.isEmpty() || !BackpackAbilities.isAbilityEnabledInConfig(backpack)) {
-                    ServerActions.runAbilitiesRemoval(player);
-                }
-            }
-
-            //Slowness
-            if(TravelersBackpackConfig.getConfig().slownessDebuff.tooManyBackpacksSlowness && !player.isCreative()) {
-                if(nextBackpackCountCheck > player.level().getGameTime()) {
-                    return;
-                }
-
-                nextBackpackCountCheck = player.level().getGameTime() + BACKPACK_COUNT_CHECK_COOLDOWN;
-
-                AtomicInteger numberOfBackpacks = checkBackpacksForSlowness(player);
-
-                if(numberOfBackpacks.get() == 0) return;
-
-                int maxNumberOfBackpacks = TravelersBackpackConfig.getConfig().slownessDebuff.maxNumberOfBackpacks;
-
-                if(numberOfBackpacks.get() > maxNumberOfBackpacks) {
-                    int numberOfSlownessLevels = Math.min(10, (int)Math.ceil((numberOfBackpacks.get() - maxNumberOfBackpacks) * TravelersBackpackConfig.getConfig().slownessDebuff.slownessPerExcessedBackpack));
-                    player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, BACKPACK_COUNT_CHECK_COOLDOWN * 2, numberOfSlownessLevels - 1, false, false));
-                }
+            if(backpack.isEmpty() || !BackpackAbilities.isAbilityEnabledInConfig(backpack)) {
+                ServerActions.runAbilitiesRemoval(player);
             }
         }
     }
@@ -98,25 +68,5 @@ public abstract class PlayerMixin extends LivingEntity {
                 }
             }
         }
-    }
-
-    private static AtomicInteger checkBackpacksForSlowness(Player player) {
-        AtomicInteger atomic = new AtomicInteger(0);
-
-        if(ComponentUtils.isWearingBackpack(player)) {
-            atomic.incrementAndGet();
-        }
-
-        for(int i = 0; i < player.getInventory().items.size(); i++) {
-            if(player.getInventory().items.get(i).getItem() instanceof TravelersBackpackItem) {
-                atomic.incrementAndGet();
-            }
-        }
-
-        if(player.getInventory().offhand.get(0).getItem() instanceof TravelersBackpackItem) {
-            atomic.incrementAndGet();
-        }
-
-        return atomic;
     }
 }
