@@ -670,10 +670,7 @@ public class BackpackAbilities {
     }
 
     public static boolean isAbilityEnabledInConfig(ItemStack stack) {
-        if(!TravelersBackpackConfig.getConfig().backpackAbilities.enableBackpackAbilities || !BackpackAbilities.ALLOWED_ABILITIES.contains(stack.getItem())) {
-            return false;
-        }
-        return true;
+        return TravelersBackpackConfig.getConfig().backpackAbilities.enableBackpackAbilities && BackpackAbilities.ALLOWED_ABILITIES.contains(stack.getItem());
     }
 
     public boolean checkBackpack(Player player, Item item) {
