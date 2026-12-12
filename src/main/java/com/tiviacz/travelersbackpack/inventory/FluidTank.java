@@ -109,6 +109,9 @@ public class FluidTank extends SingleVariantStorage<FluidVariant> {
             return 0;
         }
         if(!fluidVariant.isEmpty()) {
+            if(fluidVariant.getAmount() >= capacity) {
+                return 0;
+            }
             FluidVariant stored = fluidVariant.fluidVariant();
             FluidVariant incoming = resource.fluidVariant();
             boolean matches = incoming.getFluid() instanceof PotionFluid
