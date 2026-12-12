@@ -4,7 +4,7 @@
 ✨ Added a chat and console warning when your Traveler's Backpack version is different from the server's to prevent invalid bug reports  
 🔧 Quick Stack and Transfer buttons now fill existing stacks first before using empty slots  
 🔧 A lot of performance improvements & code cleanup  
-🐛 Fixed a compatibility issue with WATUT that caused console errors and a visual bug (most noticeable in the Prominence II: Hasturian Era modpack)
+🐛 Fixed a compatibility issue with WATUT that caused console errors and a visual bug (most noticeable in the Prominence II: Hasturian Era modpack)  
 🐛 Fixed a bug that made backpacks inaccessible after someone opened them in block form  
 🐛 Fixed crash with Replay Mod  
 🐛 Fixed several crashes  
