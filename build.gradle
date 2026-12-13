@@ -54,6 +54,11 @@ dependencies {
 
 	//OPTIONAL
 
+	//Inventory Profiles Next
+	compileOnly("maven.modrinth:inventory-profiles-next:lOBWkkzv") {
+		transitive = false
+	}
+
 	//LambDynamicLights
 	compileOnly("dev.lambdaurora.lambdynamiclights:lambdynamiclights-api:4.10.2+26.1.2")
 	localRuntime("dev.lambdaurora.lambdynamiclights:lambdynamiclights-runtime:4.10.2+26.1.2")
