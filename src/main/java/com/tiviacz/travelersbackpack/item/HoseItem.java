@@ -1,6 +1,7 @@
 package com.tiviacz.travelersbackpack.item;
 
 import com.tiviacz.travelersbackpack.advancements.ActionTypeTrigger;
+import com.tiviacz.travelersbackpack.api.event.HoseEvent;
 import com.tiviacz.travelersbackpack.attachment.AttachmentUtils;
 import com.tiviacz.travelersbackpack.common.ServerActions;
 import com.tiviacz.travelersbackpack.fluids.EffectFluidRegistry;
@@ -55,6 +56,7 @@ import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.common.SoundActions;
 import net.neoforged.neoforge.fluids.FluidStack;
 import net.neoforged.neoforge.fluids.FluidType;
@@ -166,16 +168,20 @@ public class HoseItem extends Item {
                         if(blockState.getBlock() instanceof BucketPickup bucketPickupBlock) {
                             Fluid fluid = blockState.getFluidState().getType();
                             if(fluid != Fluids.EMPTY) {
-                                FluidStack fluidStack = new FluidStack(fluid, FluidType.BUCKET_VOLUME);
+                                HoseEvent.PickUp event = NeoForge.EVENT_BUS.post(new HoseEvent.PickUp(player, level, pos, blockState, new FluidStack(fluid, FluidType.BUCKET_VOLUME)));
+                                if(event.isCanceled()) {
+                                    return InteractionResult.PASS;
+                                }
+                                FluidStack fluidStack = event.getFluid();
                                 int tankAmount = StacksHandlerUtils.isEmpty(tank) ? 0 : StacksHandlerUtils.getFluidAmount(tank);
                                 boolean canFill = StacksHandlerUtils.isEmpty(tank) || FluidStack.isSameFluidSameComponents(StacksHandlerUtils.getFluid(tank), fluidStack);
-                                if(canFill && (fluidStack.getAmount() + tankAmount <= StacksHandlerUtils.getCapacity(tank))) {
+                                if(!fluidStack.isEmpty() && canFill && (fluidStack.getAmount() + tankAmount <= StacksHandlerUtils.getCapacity(tank))) {
                                     ItemStack taken = bucketPickupBlock.pickupBlock(player, level, pos, blockState);
                                     if(!taken.isEmpty()) {
                                         player.awardStat(Stats.ITEM_USED.get(this));
                                         bucketPickupBlock.getPickupSound().ifPresent(soundEvent -> player.playSound(soundEvent, 1.0F, 1.0F));
                                         level.gameEvent(player, GameEvent.FLUID_PICKUP, pos);
-                                        StacksHandlerUtils.fill(tank, new FluidStack(fluid, FluidType.BUCKET_VOLUME), false);
+                                        StacksHandlerUtils.fill(tank, fluidStack, false);
                                         triggerAdvancement(player, ActionTypeTrigger.HOSE_SUCK);
                                         //ItemStack result = ItemUtils.createFilledResult(itemStack, player, taken);
                                         if(!level.isClientSide()) {
@@ -219,17 +225,20 @@ public class HoseItem extends Item {
                     Fluid fluid = fluidStack.getFluid();
                     BlockState clicked = level.getBlockState(pos);
                     BlockPos placePos = clicked.getBlock() instanceof LiquidBlockContainer && fluid == Fluids.WATER ? pos : directionOffsetPos;
-                    if(StacksHandlerUtils.getFluidAmount(tank) >= FluidType.BUCKET_VOLUME && this.emptyContents(fluidStack, player, level, placePos, hitResult)) {
-                        //this.checkExtraContent(player, level, itemStack, placePos);
-                        if(player instanceof ServerPlayer) {
-                            CriteriaTriggers.PLACED_BLOCK.trigger((ServerPlayer)player, placePos, stack);
-                        }
+                    if(StacksHandlerUtils.getFluidAmount(tank) >= FluidType.BUCKET_VOLUME) {
+                        HoseEvent.Spill event = NeoForge.EVENT_BUS.post(new HoseEvent.Spill(player, level, placePos, fluidStack.copy()));
+                        if(!event.isCanceled() && this.emptyContents(fluidStack, player, level, placePos, hitResult)) {
+                            //this.checkExtraContent(player, level, itemStack, placePos);
+                            if(player instanceof ServerPlayer) {
+                                CriteriaTriggers.PLACED_BLOCK.trigger((ServerPlayer)player, placePos, stack);
+                            }
 
-                        player.awardStat(Stats.ITEM_USED.get(this));
-                        StacksHandlerUtils.drain(tank, FluidType.BUCKET_VOLUME, false);
-                        triggerAdvancement(player, ActionTypeTrigger.HOSE_SPILL);
-                        //ItemStack emptyResult = ItemUtils.createFilledResult(itemStack, player, getEmptySuccessItem(itemStack, player));
-                        return InteractionResult.SUCCESS;
+                            player.awardStat(Stats.ITEM_USED.get(this));
+                            StacksHandlerUtils.drain(tank, FluidType.BUCKET_VOLUME, false);
+                            triggerAdvancement(player, ActionTypeTrigger.HOSE_SPILL);
+                            //ItemStack emptyResult = ItemUtils.createFilledResult(itemStack, player, getEmptySuccessItem(itemStack, player));
+                            return InteractionResult.SUCCESS;
+                        }
                     }
                 }
 
@@ -356,13 +365,18 @@ public class HoseItem extends Item {
                 FluidStacksResourceHandler tank = this.getSelectedFluidTank(stack, wrapper.getUpgradeManager().getUpgrade(TanksUpgrade.class).get());
                 if(getHoseMode(stack) == DRINK_MODE) {
                     if(tank != null) {
-                        if(ServerActions.setFluidEffect(level, player, tank)) {
-                            int drainAmount = EffectFluidRegistry.getHighestFluidEffectAmount(StacksHandlerUtils.getFluid(tank).getFluid());
+                        FluidStack fluidStack = StacksHandlerUtils.getFluid(tank);
+                        int defaultAmount = EffectFluidRegistry.getHighestFluidEffectAmount(fluidStack.getFluid());
+                        HoseEvent.Drink event = NeoForge.EVENT_BUS.post(new HoseEvent.Drink(player, level, fluidStack.copy(), defaultAmount));
+                        if(!event.isCanceled() && ServerActions.setFluidEffect(level, player, tank)) {
+                            int drainAmount = event.getAmount();
                             if(StacksHandlerUtils.getFluid(tank).getFluid() == ModFluids.POTION_FLUID.get()) {
                                 triggerAdvancement(player, ActionTypeTrigger.HOSE_DRINK_POTION);
                             }
                             triggerAdvancement(player, ActionTypeTrigger.HOSE_DRINK);
-                            StacksHandlerUtils.drain(tank, drainAmount, false);
+                            if(drainAmount > 0) {
+                                StacksHandlerUtils.drain(tank, drainAmount, false);
+                            }
                         }
                     }
                 }
