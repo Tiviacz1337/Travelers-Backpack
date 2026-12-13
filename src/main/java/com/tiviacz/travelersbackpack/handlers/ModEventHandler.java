@@ -14,6 +14,7 @@ import net.minecraft.core.Direction;
 import net.minecraft.data.DataGenerator;
 import net.minecraft.data.PackOutput;
 import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModList;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.capabilities.Capabilities;
@@ -38,7 +39,9 @@ public class ModEventHandler {
 
     @SubscribeEvent
     public static void registerPayloadHandler(RegisterPayloadHandlersEvent event) {
-        PayloadRegistrar payloadRegistrar = event.registrar(TravelersBackpack.MODID);
+        String modVersion = ModList.get().getModContainerById(TravelersBackpack.MODID)
+                .orElseThrow().getModInfo().getVersion().toString();
+        PayloadRegistrar payloadRegistrar = event.registrar(modVersion);
         ModNetwork.register(payloadRegistrar);
     }
 
