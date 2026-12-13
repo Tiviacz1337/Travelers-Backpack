@@ -44,27 +44,23 @@ public abstract class PlayerMixin extends LivingEntity {
     private static long nextBackpackCountCheck = 0;
     private static final int BACKPACK_COUNT_CHECK_COOLDOWN = 100;
 
-    /**
-     * Ability removal for attribute modifiers
-     */
-    private static boolean checkAbilitiesForRemoval = true;
-
     @Inject(at = @At(value = "TAIL"), method = "tick")
     private void abilityTick(CallbackInfo info) {
         if((Object)this instanceof Player player) {
             ItemStack backpack = AttachmentUtils.getWearingBackpack(player);
+
             if(!backpack.isEmpty()) {
                 BackpackWrapper.tick(backpack, player, false);
             }
-            if(TravelersBackpackConfig.serverSpec.isLoaded() && TravelersBackpackConfig.SERVER.backpackAbilities.enableBackpackAbilities.get() && BackpackAbilities.isOnList(BackpackAbilities.ITEM_ABILITIES_LIST, backpack)) {
-                if(!checkAbilitiesForRemoval && BackpackAbilities.isOnList(BackpackAbilities.ITEM_ABILITIES_REMOVAL_LIST, backpack))
-                    checkAbilitiesForRemoval = true;
-            }
-            if(checkAbilitiesForRemoval && !player.level().isClientSide() && (backpack.isEmpty() || (TravelersBackpackConfig.serverSpec.isLoaded() && !TravelersBackpackConfig.SERVER.backpackAbilities.enableBackpackAbilities.get()))) {
-                ServerActions.runAbilitiesRemoval(player);
-                checkAbilitiesForRemoval = false;
-            }
 
+            if(player.level().isClientSide() || player.tickCount % 20 != 0) return;
+
+            if(backpack.isEmpty() || !BackpackAbilities.isAbilityEnabledInConfig(backpack)) {
+                ServerActions.runAbilitiesRemoval(player);
+            }
+        }
+
+        if((Object)this instanceof Player player) {
             //Slowness
             if(TravelersBackpackConfig.serverSpec.isLoaded() && TravelersBackpackConfig.SERVER.slownessDebuff.tooManyBackpacksSlowness.get() && !player.isCreative()) {
                 if(nextBackpackCountCheck > player.level().getGameTime()) {
