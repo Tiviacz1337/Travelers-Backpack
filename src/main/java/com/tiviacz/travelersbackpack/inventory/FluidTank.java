@@ -106,22 +106,14 @@ public class FluidTank extends SingleVariantStorage<FluidVariant> {
         if(resource.isEmpty() || !isFluidValid(resource)) {
             return 0;
         }
-        if(!fluidVariant.isEmpty()) {
-            if(fluidVariant.getAmount() >= capacity) {
-                return 0;
-            }
-            FluidVariant stored = fluidVariant.fluidVariant();
-            FluidVariant incoming = resource.fluidVariant();
-            boolean matches = incoming.getFluid() instanceof PotionFluid
-                    ? stored.equals(incoming)
-                    : stored.isOf(incoming.getFluid());
-            if(!matches) {
-                return 0;
-            }
-        }
+        if(fluidVariant.getAmount() >= capacity) return 0;
+
         if(simulate) {
             if(fluidVariant.isEmpty()) {
                 return Math.min(capacity, resource.getAmount());
+            }
+            if(!fluidVariant.fluidVariant().equals(resource.fluidVariant())) { //Check components with equals
+                return 0;
             }
             return Math.min(capacity - fluidVariant.getAmount(), resource.getAmount());
         }
@@ -137,6 +129,9 @@ public class FluidTank extends SingleVariantStorage<FluidVariant> {
                 });
             }
             return fluidVariant.getAmount();
+        }
+        if(!fluidVariant.fluidVariant().equals(resource.fluidVariant())) { //Check components with equals
+            return 0;
         }
         long filled = capacity - fluidVariant.getAmount();
 
