@@ -16,22 +16,6 @@ import org.jetbrains.annotations.Nullable;
 
 public record BackpackSettingsContainer(ItemStack stack, Player player, OpenContext openContext,
                                         int index) implements MenuProvider, Nameable {
-    /**
-     * @deprecated Use {@link #BackpackSettingsContainer(ItemStack, Player, OpenContext, int)} instead.
-     */
-    @Deprecated
-    public BackpackSettingsContainer(ItemStack stack, Player player, int screenID, int index) {
-        this(stack, player, OpenContext.fromId(screenID), index);
-    }
-
-    /**
-     * @deprecated Use {@link #openContext()} instead.
-     */
-    @Deprecated
-    public int screenID() {
-        return this.openContext.getId();
-    }
-
     @Override
     public Component getName() {
         return Component.translatable("screen.travelersbackpack.item");
@@ -69,13 +53,5 @@ public record BackpackSettingsContainer(ItemStack stack, Player player, OpenCont
         if(!serverPlayerEntity.level().isClientSide) {
             serverPlayerEntity.openMenu(new BackpackSettingsContainer(stack, serverPlayerEntity, openContext, index), buf -> saveSettingsExtraData(buf, openContext, index));
         }
-    }
-
-    /**
-     * @deprecated Use {@link #openSettings(ServerPlayer, ItemStack, OpenContext, int)} instead.
-     */
-    @Deprecated
-    public static void openSettings(ServerPlayer serverPlayerEntity, ItemStack stack, int screenID, int index) {
-        openSettings(serverPlayerEntity, stack, OpenContext.fromId(screenID), index);
     }
 }
