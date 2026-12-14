@@ -80,7 +80,6 @@ public class BackpackWrapper {
     //0 - off, 1 - on
     public int[] dataLoad = new int[]{1, 1, 1};
     private Predicate<UpgradeItem> upgradeFilter = AttachmentUtils.ALL_UPGRADES;
-
     public Runnable saveHandler = () -> {
     };
     public Runnable abilityHandler = () -> {
@@ -100,14 +99,14 @@ public class BackpackWrapper {
 
     //Item in slot
     public BackpackWrapper(ItemStack stack, OpenContext openContext, @Nullable Player player, int index) {
-        this(stack, openContext, player, player == null ? null : player.level(), new int[]{1, 1, 1});
+        this(stack, openContext, player, player == null ? null : player.level(), AttachmentUtils.LOAD_ALL.get());
         //Index argument to disable slot with backpack
         this.index = index;
     }
 
     //Block Entity
     public BackpackWrapper(ItemStack stack, OpenContext openContext, @Nullable Level level) {
-        this(stack, openContext, null, level, new int[]{1, 1, 1});
+        this(stack, openContext, null, level, AttachmentUtils.LOAD_ALL.get());
     }
 
     //Custom data context
