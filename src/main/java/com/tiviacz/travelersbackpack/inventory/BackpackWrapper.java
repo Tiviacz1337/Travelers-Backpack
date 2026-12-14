@@ -89,7 +89,6 @@ public class BackpackWrapper {
     private boolean skipStorageSave;
     private boolean storageChanged;
 
-
     /**
      * @deprecated use getBackpackPos()
      */
