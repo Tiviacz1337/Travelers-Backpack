@@ -82,7 +82,7 @@ public class BackpackWrapper {
     //Storage, Upgrades, Tools
     //0 - off, 1 - on
     public int[] dataLoad = new int[]{1, 1, 1};
-    private Predicate<UpgradeItem> upgradeFilter = upgradeItem -> true;
+    private Predicate<UpgradeItem> upgradeFilter = AttachmentUtils.ALL_UPGRADES;
 
     public Runnable saveHandler = () -> {
     };
@@ -130,7 +130,7 @@ public class BackpackWrapper {
 
     //Custom data context
     public BackpackWrapper(ItemStack stack, OpenContext openContext, @Nullable Player player, @Nullable Level level, int[] dataLoad) {
-        this(stack, openContext, player, level, dataLoad, upgradeItem -> true);
+        this(stack, openContext, player, level, dataLoad, AttachmentUtils.ALL_UPGRADES);
     }
 
     //Custom data context with upgrade filter
@@ -208,10 +208,6 @@ public class BackpackWrapper {
         return new BackpackWrapper(backpackStack, OpenContext.ITEM, null, null, AttachmentUtils.UPGRADES_ONLY.get(), upgradeItem -> upgradeItem instanceof TanksUpgradeItem);
     }
 
-    public Predicate<UpgradeItem> getUpgradeFilter() {
-        return this.upgradeFilter;
-    }
-
     public void setBackpackStack(ItemStack backpack) {
         this.stack = backpack;
 
@@ -229,6 +225,14 @@ public class BackpackWrapper {
 
     public int getBackpackSlotIndex() {
         return this.index;
+    }
+
+    public Predicate<UpgradeItem> getUpgradeFilter() {
+        return this.upgradeFilter;
+    }
+
+    public boolean hasUpgradeFilter() {
+        return this.upgradeFilter != AttachmentUtils.ALL_UPGRADES;
     }
 
     public void setBackpackOwner(Player player) {
@@ -767,6 +771,7 @@ public class BackpackWrapper {
 
         if(canUpgradeTick()) {
             if(!hasTickingUpgrade()) {
+                if(hasUpgradeFilter()) return;
                 removeUpgradeTickInterval();
             } else if(applyLowestTickInterval) {
                 applyLowestTickInterval();
