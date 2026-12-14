@@ -483,21 +483,19 @@ public class NeoForgeEventHandler {
         }
     }
 
-    private static boolean checkAbilitiesForRemoval = true;
-
     @SubscribeEvent
     public static void playerTick(final PlayerTickEvent.Post event) {
-        ItemStack backpack = AttachmentUtils.getWearingBackpack(event.getEntity());
+        Player player = event.getEntity();
+        ItemStack backpack = AttachmentUtils.getWearingBackpack(player);
+
         if(!backpack.isEmpty()) {
-            BackpackWrapper.tick(backpack, event.getEntity(), false);
+            BackpackWrapper.tick(backpack, player, false);
         }
-        if(TravelersBackpackConfig.SERVER.backpackAbilities.enableBackpackAbilities.get() && BackpackAbilities.isOnList(BackpackAbilities.ITEM_ABILITIES_LIST, backpack)) {
-            if(!checkAbilitiesForRemoval && BackpackAbilities.isOnList(BackpackAbilities.ITEM_ABILITIES_REMOVAL_LIST, backpack))
-                checkAbilitiesForRemoval = true;
-        }
-        if(checkAbilitiesForRemoval && !event.getEntity().level().isClientSide && (backpack.isEmpty() || !TravelersBackpackConfig.SERVER.backpackAbilities.enableBackpackAbilities.get())) {
-            runAbilitiesRemoval(event.getEntity());
-            checkAbilitiesForRemoval = false;
+
+        if(player.level().isClientSide() || player.tickCount % 20 != 0) return;
+
+        if(backpack.isEmpty() || !BackpackAbilities.isAbilityEnabledInConfig(backpack)) {
+            runAbilitiesRemoval(player);
         }
     }
 
