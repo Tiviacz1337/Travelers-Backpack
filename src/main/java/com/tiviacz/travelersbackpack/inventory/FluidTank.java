@@ -1,5 +1,6 @@
 package com.tiviacz.travelersbackpack.inventory;
 
+import com.tiviacz.travelersbackpack.fluids.PotionFluid;
 import net.fabricmc.fabric.api.transfer.v1.fluid.FluidVariant;
 import net.fabricmc.fabric.api.transfer.v1.storage.StoragePreconditions;
 import net.fabricmc.fabric.api.transfer.v1.storage.base.ResourceAmount;
@@ -105,11 +106,13 @@ public class FluidTank extends SingleVariantStorage<FluidVariant> {
         if(resource.isEmpty() || !isFluidValid(resource)) {
             return 0;
         }
+        if(fluidVariant.getAmount() >= capacity) return 0;
+
         if(simulate) {
             if(fluidVariant.isEmpty()) {
                 return Math.min(capacity, resource.getAmount());
             }
-            if(!fluidVariant.fluidVariant().isOf(resource.fluidVariant().getFluid())) { //#matches components
+            if(!fluidVariant.fluidVariant().equals(resource.fluidVariant())) { //Check components with equals
                 return 0;
             }
             return Math.min(capacity - fluidVariant.getAmount(), resource.getAmount());
@@ -127,7 +130,7 @@ public class FluidTank extends SingleVariantStorage<FluidVariant> {
             }
             return fluidVariant.getAmount();
         }
-        if(!fluidVariant.fluidVariant().isOf(resource.fluidVariant().getFluid())) {//#matches components
+        if(!fluidVariant.fluidVariant().equals(resource.fluidVariant())) { //Check components with equals
             return 0;
         }
         long filled = capacity - fluidVariant.getAmount();
