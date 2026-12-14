@@ -98,10 +98,10 @@ public class SortSelector {
         if(item instanceof EnchantedBookItem) {
             return enchantedBookNameCase(stack, name);
         }
+        if(stack.isEnchanted()) {
+            name = enchantedBookNameCase(stack, name);
+        }
         if(item instanceof TieredItem) {
-            if(stack.isEnchanted()) {
-                name = enchantedBookNameCase(stack, name);
-            }
             return toolDurabilityCase(stack, name);
         }
         return name;
