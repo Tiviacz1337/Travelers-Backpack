@@ -9,7 +9,6 @@ import com.tiviacz.travelersbackpack.inventory.upgrades.IEnable;
 import com.tiviacz.travelersbackpack.inventory.upgrades.ITickableUpgrade;
 import com.tiviacz.travelersbackpack.inventory.upgrades.Point;
 import com.tiviacz.travelersbackpack.inventory.upgrades.filter.FilterHandler;
-import com.tiviacz.travelersbackpack.util.Reference;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.NonNullList;
@@ -69,8 +68,7 @@ public class MagnetUpgrade extends FilterUpgradeBase<MagnetUpgrade, MagnetFilter
         if(level.isClientSide()) return;
         int radius = getPullRange();
         AABB area = new AABB(pos.add(-radius, -radius, -radius), pos.add(radius, radius, radius));
-        List<ItemEntity> items = level.getEntities(EntityType.ITEM, area,
-                item -> item.isAlive() && (!level.isClientSide() || item.tickCount > 1) &&
+        List<ItemEntity> items = level.getEntities(EntityType.ITEM, area, item -> item.isAlive() &&
                         (item.getOwner() == null || (!item.getOwner().equals(player) || item.tickCount > 80)) &&
                         !item.getItem().isEmpty() && !item.getPersistentData().contains("PreventRemoteMovement") && this.getFilterSettings().matchesFilter(player, item.getItem()));
         if(items.isEmpty()) return;
