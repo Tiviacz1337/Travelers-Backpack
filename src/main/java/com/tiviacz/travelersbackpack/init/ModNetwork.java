@@ -3,18 +3,19 @@ package com.tiviacz.travelersbackpack.init;
 import com.tiviacz.travelersbackpack.TravelersBackpack;
 import com.tiviacz.travelersbackpack.network.*;
 import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.fml.ModList;
 import net.minecraftforge.network.NetworkDirection;
 import net.minecraftforge.network.NetworkRegistry;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public class ModNetwork {
     public static final ResourceLocation CHANNEL_NAME = new ResourceLocation(TravelersBackpack.MODID, "network");
-    public static final String NETWORK_VERSION = new ResourceLocation(TravelersBackpack.MODID, "1").toString();
+    public static final String NETWORK_VERSION = ModList.get().getModContainerById(TravelersBackpack.MODID).orElseThrow().getModInfo().getVersion().toString();
 
     public static SimpleChannel registerNetworkChannel() {
         final SimpleChannel channel = NetworkRegistry.ChannelBuilder.named(CHANNEL_NAME)
-                .clientAcceptedVersions(version -> true)
-                .serverAcceptedVersions(version -> true)
+                .clientAcceptedVersions(NETWORK_VERSION::equals)
+                .serverAcceptedVersions(NETWORK_VERSION::equals)
                 .networkProtocolVersion(() -> NETWORK_VERSION)
                 .simpleChannel();
 
