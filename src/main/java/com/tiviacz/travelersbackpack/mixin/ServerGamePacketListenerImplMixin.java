@@ -3,6 +3,7 @@ package com.tiviacz.travelersbackpack.mixin;
 import com.tiviacz.travelersbackpack.attachment.AttachmentUtils;
 import com.tiviacz.travelersbackpack.inventory.BackpackWrapper;
 import com.tiviacz.travelersbackpack.inventory.StorageAccessWrapper;
+import com.tiviacz.travelersbackpack.inventory.menu.slot.BackpackSlotItemHandler;
 import com.tiviacz.travelersbackpack.util.InventoryHelper;
 import com.tiviacz.travelersbackpack.util.StacksHandlerUtils;
 import net.minecraft.network.protocol.game.ClientboundSetHeldSlotPacket;
@@ -45,8 +46,12 @@ public abstract class ServerGamePacketListenerImplMixin {
                 InventoryHelper.iterate(storage, (slot, stack) -> {
                     //Continue if found required stack
                     if(ItemStack.isSameItemSameComponents(stack, itemStack)) {
-                        inventory.setSelectedSlot(inventory.getSuitableHotbarSlot());
-                        ItemStack pickResult = inventory.getSelectedItem();
+                        int hotbarSlot = inventory.getSuitableHotbarSlot();
+                        ItemStack pickResult = inventory.getItem(hotbarSlot);
+                        if(!BackpackSlotItemHandler.isItemValid(pickResult)) {
+                            return true;
+                        }
+                        inventory.setSelectedSlot(hotbarSlot);
                         inventory.setItem(inventory.getSelectedSlot(), stack.copy());
 
                         StacksHandlerUtils.setStackInSlot(wrapper.getStorage(), slot, pickResult); //storage.setStackInSlot(slot, pickResult);
