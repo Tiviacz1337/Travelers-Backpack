@@ -15,6 +15,7 @@ import com.tiviacz.travelersbackpack.inventory.handler.StorageAccessWrapper;
 import com.tiviacz.travelersbackpack.inventory.menu.BackpackBaseMenu;
 import com.tiviacz.travelersbackpack.inventory.menu.BackpackItemMenu;
 import com.tiviacz.travelersbackpack.inventory.menu.BackpackSettingsMenu;
+import com.tiviacz.travelersbackpack.inventory.menu.slot.BackpackSlotItemHandler;
 import com.tiviacz.travelersbackpack.inventory.menu.slot.FilterSlotItemHandler;
 import com.tiviacz.travelersbackpack.inventory.menu.slot.ToolSlotItemHandler;
 import com.tiviacz.travelersbackpack.inventory.sorter.ContainerSorter;
@@ -568,8 +569,12 @@ public class ServerActions {
                 InventoryHelper.iterate(storage, (slot, stack) -> {
                     //Continue if found required stack
                     if(ItemStack.isSameItemSameTags(stack, target)) {
-                        inventory.selected = inventory.getSuitableHotbarSlot();
-                        ItemStack pickResult = inventory.getSelected();
+                        int hotbarSlot = inventory.getSuitableHotbarSlot();
+                        ItemStack pickResult = inventory.getItem(hotbarSlot);
+                        if(!BackpackSlotItemHandler.isItemValid(pickResult)) {
+                            return true;
+                        }
+                        inventory.selected = hotbarSlot;
                         inventory.setItem(inventory.selected, stack.copy());
 
                         storage.setStackInSlot(slot, pickResult); //storage.setStackInSlot(slot, pickResult);
