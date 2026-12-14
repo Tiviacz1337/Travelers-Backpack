@@ -1,9 +1,7 @@
-🔧 Quick Stack and Transfer buttons now fill existing stacks first before using empty slots  
-🔧 Performance improvements & code cleanup   
-🐛 Fixed a bug that could get players kicked under specific conditions  
-🐛 Fixed wrong tools being rendered on backpacks in multiplayer  
-🐛 Fixed an occasional issue with config lists after config reload  
-🐛 Fixed Dye Backpack advancement being granted for dyeing anything  
+✨ Added version check (requires matching mod versions on client and server)  
+🔧 Added Hose Events  
+🔧 Improved Magnet Upgrade performance  
+🐛 Fixed crash related to Stonecutter upgrade  
 
 ⭐ Want to receive **Supporter Star Badge** for a **lifetime**? - [visit my Ko-Fi page](https://ko-fi.com/tiviacz1337)!  
 ![Banner](https://i.imgur.com/YY17RSb.png)
