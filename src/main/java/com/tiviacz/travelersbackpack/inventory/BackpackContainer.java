@@ -117,22 +117,6 @@ public record BackpackContainer(ItemStack stack, Player player, OpenContext open
     }
 
     /**
-     * @deprecated Use {@link #saveExtraData(FriendlyByteBuf, Player, OpenContext)} instead.
-     */
-    @Deprecated
-    public static FriendlyByteBuf saveExtraData(FriendlyByteBuf buf, @Nullable Player target, int screenID) {
-        return saveExtraData(buf, target, OpenContext.fromId(screenID));
-    }
-
-    /**
-     * @deprecated Use {@link #saveExtraData(FriendlyByteBuf, int, OpenContext)} instead.
-     */
-    @Deprecated
-    public static FriendlyByteBuf saveExtraData(FriendlyByteBuf buf, int index, int screenID) {
-        return saveExtraData(buf, index, OpenContext.fromId(screenID));
-    }
-
-    /**
      * @deprecated Use {@link #openBackpack(ServerPlayer, ItemStack, OpenContext)} instead.
      */
     @Deprecated

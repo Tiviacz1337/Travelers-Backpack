@@ -50,14 +50,6 @@ public record BackpackSettingsContainer(ItemStack stack, Player player, OpenCont
         return buf;
     }
 
-    /**
-     * @deprecated Use {@link #saveSettingsExtraData(RegistryFriendlyByteBuf, OpenContext, int)} instead.
-     */
-    @Deprecated
-    public static RegistryFriendlyByteBuf saveSettingsExtraData(RegistryFriendlyByteBuf buf, int screenID, int index) {
-        return saveSettingsExtraData(buf, OpenContext.fromId(screenID), index);
-    }
-
     @Override
     public boolean shouldTriggerClientSideContainerClosingOnOpen() {
         return false;
