@@ -83,7 +83,6 @@ import net.neoforged.neoforge.server.command.ConfigCommand;
 
 import java.util.Arrays;
 import java.util.List;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
 
 @EventBusSubscriber(modid = TravelersBackpack.MODID, bus = EventBusSubscriber.Bus.GAME)
@@ -514,44 +513,51 @@ public class NeoForgeEventHandler {
         Supporters.updateSupporters();
     }
 
-    private static long nextBackpackCountCheck = 0;
     private static final int BACKPACK_COUNT_CHECK_COOLDOWN = 100;
 
     @SubscribeEvent
     public static void onWorldTick(LevelTickEvent.Post event) {
-        if(!TravelersBackpackConfig.SERVER.slownessDebuff.tooManyBackpacksSlowness.get() || nextBackpackCountCheck > event.getLevel().getGameTime()) {
+        if(event.getLevel().isClientSide()) return;
+
+        if(event.getLevel().getGameTime() % BACKPACK_COUNT_CHECK_COOLDOWN != 0 || !TravelersBackpackConfig.SERVER.slownessDebuff.tooManyBackpacksSlowness.get()) {
             return;
         }
-        nextBackpackCountCheck = event.getLevel().getGameTime() + BACKPACK_COUNT_CHECK_COOLDOWN;
+
+        int maxNumberOfBackpacks = TravelersBackpackConfig.SERVER.slownessDebuff.maxNumberOfBackpacks.get();
+        double slownessPerExcessBackpack = TravelersBackpackConfig.SERVER.slownessDebuff.slownessPerExcessedBackpack.get();
 
         event.getLevel().players().forEach(player -> {
             if(player.isCreative() || player.isSpectator()) return;
 
-            AtomicInteger numberOfBackpacks = checkBackpacksForSlowness(player);
-            if(numberOfBackpacks.get() == 0) return;
+            int numberOfBackpacks = checkBackpacksForSlowness(player);
+            if(numberOfBackpacks == 0) return;
 
-            int maxNumberOfBackpacks = TravelersBackpackConfig.SERVER.slownessDebuff.maxNumberOfBackpacks.get();
-            if(numberOfBackpacks.get() > maxNumberOfBackpacks) {
-                int numberOfSlownessLevels = Math.min(10, (int)Math.ceil((numberOfBackpacks.get() - maxNumberOfBackpacks) * TravelersBackpackConfig.SERVER.slownessDebuff.slownessPerExcessedBackpack.get()));
-                player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, BACKPACK_COUNT_CHECK_COOLDOWN * 2, numberOfSlownessLevels - 1, false, false));
+            if(numberOfBackpacks > maxNumberOfBackpacks) {
+                int numberOfSlownessLevels = Math.min(10, (int)Math.ceil((numberOfBackpacks - maxNumberOfBackpacks) * slownessPerExcessBackpack));
+                if(numberOfSlownessLevels > 0) {
+                    player.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, BACKPACK_COUNT_CHECK_COOLDOWN * 2, numberOfSlownessLevels - 1, false, false));
+                }
             }
         });
     }
 
-    public static AtomicInteger checkBackpacksForSlowness(Player player) {
-        AtomicInteger atomic = new AtomicInteger(0);
+    public static int checkBackpacksForSlowness(Player player) {
+        int backpacks = 0;
+
         if(AttachmentUtils.isWearingBackpack(player)) {
-            atomic.incrementAndGet();
+            backpacks++;
         }
+
         for(int i = 0; i < player.getInventory().items.size(); i++) {
             if(player.getInventory().items.get(i).getItem() instanceof TravelersBackpackItem) {
-                atomic.incrementAndGet();
+                backpacks++;
             }
         }
+
         if(player.getInventory().offhand.get(0).getItem() instanceof TravelersBackpackItem) {
-            atomic.incrementAndGet();
+            backpacks++;
         }
-        return atomic;
+        return backpacks;
     }
 
     @SubscribeEvent
