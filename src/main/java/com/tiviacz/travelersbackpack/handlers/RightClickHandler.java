@@ -13,6 +13,7 @@ import com.tiviacz.travelersbackpack.init.ModItems;
 import com.tiviacz.travelersbackpack.init.ModTags;
 import com.tiviacz.travelersbackpack.inventory.BackpackWrapper;
 import com.tiviacz.travelersbackpack.inventory.handler.StorageAccessWrapper;
+import com.tiviacz.travelersbackpack.inventory.menu.slot.BackpackSlotItemHandler;
 import com.tiviacz.travelersbackpack.item.TravelersBackpackItem;
 import com.tiviacz.travelersbackpack.util.InventoryHelper;
 import net.fabricmc.fabric.api.event.player.PlayerPickItemEvents;
@@ -241,8 +242,12 @@ public class RightClickHandler {
                             InventoryHelper.iterate(storage, (slot, stack) -> {
                                 //Continue if found required stack
                                 if(ItemStack.isSameItemSameComponents(stack, itemStack)) {
-                                    inventory.setSelectedSlot(inventory.getSuitableHotbarSlot());
-                                    ItemStack pickResult = inventory.getSelectedItem();
+                                    int hotbarSlot = inventory.getSuitableHotbarSlot();
+                                    ItemStack pickResult = inventory.getItem(hotbarSlot);
+                                    if(!BackpackSlotItemHandler.isItemValid(pickResult)) {
+                                        return true;
+                                    }
+                                    inventory.setSelectedSlot(hotbarSlot);
                                     inventory.setItem(inventory.getSelectedSlot(), stack.copy());
 
                                     storage.setStackInSlot(slot, pickResult);
