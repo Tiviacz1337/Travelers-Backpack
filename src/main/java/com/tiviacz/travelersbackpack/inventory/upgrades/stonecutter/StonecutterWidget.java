@@ -45,7 +45,7 @@ public class StonecutterWidget extends UpgradeWidgetBase<StonecutterUpgrade> {
 
             int xo = this.pos.x();
             int yo = this.pos.y();
-            int sy = (int)(41.0F * this.scrollOffs);
+            int sy = (int)(39.0F * this.scrollOffs);
             int spriteX = this.isScrollBarActive() ? 48 : 60;
             int spriteY = 105;
             int scrollerXStart = xo + 74;
@@ -67,8 +67,10 @@ public class StonecutterWidget extends UpgradeWidgetBase<StonecutterUpgrade> {
 
     private void containerChanged() {
         this.displayRecipes = this.upgrade.hasInputItem();
-        this.scrollOffs = 0.0F;
-        this.startIndex = 0;
+        if(!this.displayRecipes) {
+            this.scrollOffs = 0.0F;
+            this.startIndex = 0;
+        }
     }
 
     private boolean isScrollBarActive() {
@@ -96,15 +98,15 @@ public class StonecutterWidget extends UpgradeWidgetBase<StonecutterUpgrade> {
     }
 
     private void renderRecipes(GuiGraphics guiGraphics, int x, int y, int endIndex) {
-        List<RecipeHolder<StonecutterRecipe>> visibleRecipes = this.upgrade.getRecipes();
+        List<RecipeHolder<StonecutterRecipe>> list = this.upgrade.getRecipes();
         RegistryAccess registryAccess = this.screen.getScreenPlayer().level().registryAccess();
 
-        for(int index = this.startIndex; index < endIndex && index < visibleRecipes.size(); index++) {
+        for(int index = this.startIndex; index < endIndex && index < this.upgrade.getNumRecipes(); index++) {
             int posIndex = index - this.startIndex;
             int posX = x + posIndex % 4 * 16;
             int row = posIndex / 4;
             int posY = y + row * 18 + 2;
-            guiGraphics.renderItem(visibleRecipes.get(index).value().getResultItem(registryAccess), posX, posY);
+            guiGraphics.renderItem(list.get(index).value().getResultItem(registryAccess), posX, posY);
         }
     }
 
@@ -115,7 +117,7 @@ public class StonecutterWidget extends UpgradeWidgetBase<StonecutterUpgrade> {
             this.resultArrowElement.renderTooltip(guiGraphics, mouseX, mouseY);
             if(this.displayRecipes) {
                 int edgeLeft = this.getWidgetSizeAndPos()[0] + 7;
-                int edgeTop = this.getWidgetSizeAndPos()[1] + 42;
+                int edgeTop = this.getWidgetSizeAndPos()[1] + 43;
                 int endIndex = this.startIndex + 12;
                 List<RecipeHolder<StonecutterRecipe>> visibleRecipes = this.getUpgrade().getRecipes();
 
@@ -135,13 +137,14 @@ public class StonecutterWidget extends UpgradeWidgetBase<StonecutterUpgrade> {
 
     @Override
     public boolean mouseClicked(double mouseX, double mouseY, int button) {
+        this.scrolling = false;
         if(isTabOpened()) {
             if(this.resultArrowElement.mouseClicked(mouseX, mouseY, button)) {
                 return true;
             }
             if(this.displayRecipes) {
                 int xo = this.getWidgetSizeAndPos()[0] + 7;
-                int yo = this.getWidgetSizeAndPos()[1] + 42;
+                int yo = this.getWidgetSizeAndPos()[1] + 43;
                 int endIndex = this.startIndex + 12;
 
                 for(int index = this.startIndex; index < endIndex; index++) {
@@ -156,7 +159,7 @@ public class StonecutterWidget extends UpgradeWidgetBase<StonecutterUpgrade> {
                 }
 
                 xo = this.getWidgetSizeAndPos()[0] + 74;
-                yo = this.getWidgetSizeAndPos()[1] + 46;
+                yo = this.getWidgetSizeAndPos()[1] + 44;
                 if(mouseX >= xo && mouseX < xo + 12 && mouseY >= yo && mouseY < yo + 54) {
                     this.scrolling = true;
                 }
@@ -168,7 +171,7 @@ public class StonecutterWidget extends UpgradeWidgetBase<StonecutterUpgrade> {
     @Override
     public boolean mouseDragged(double mouseX, double mouseY, int button, double dragX, double dragY) {
         if(isTabOpened() && this.scrolling && this.isScrollBarActive()) {
-            int yscr = this.pos.y() + 46;
+            int yscr = this.pos.y() + 44;
             int yscr2 = yscr + 54;
             this.scrollOffs = ((float)mouseY - yscr - 7.5F) / (yscr2 - yscr - 15.0F);
             this.scrollOffs = Mth.clamp(this.scrollOffs, 0.0F, 1.0F);
@@ -180,24 +183,13 @@ public class StonecutterWidget extends UpgradeWidgetBase<StonecutterUpgrade> {
     }
 
     @Override
-    public boolean mouseReleased(double mouseX, double mouseY, int button) {
-        this.scrolling = false;
-        return super.mouseReleased(mouseX, mouseY, button);
-    }
-
-    @Override
     public boolean mouseScrolled(double x, double y, double scrollX, double scrollY) {
-        if(super.mouseScrolled(x, y, scrollX, scrollY)) {
-            return true;
-        }
-
         if(this.isScrollBarActive()) {
             int offscreenRows = this.getOffscreenRows();
             float scrolledDelta = (float)scrollY / offscreenRows;
             this.scrollOffs = Mth.clamp(this.scrollOffs - scrolledDelta, 0.0F, 1.0F);
             this.startIndex = (int)(this.scrollOffs * offscreenRows + 0.5) * 4;
         }
-
         return true;
     }
 
