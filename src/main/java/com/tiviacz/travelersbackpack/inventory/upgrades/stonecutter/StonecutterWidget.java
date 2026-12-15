@@ -47,7 +47,7 @@ public class StonecutterWidget extends UpgradeWidgetBase<StonecutterUpgrade> {
 
             int xo = this.pos.x();
             int yo = this.pos.y();
-            int sy = (int)(41.0F * this.scrollOffs);
+            int sy = (int)(39.0F * this.scrollOffs);
             int spriteX = this.isScrollBarActive() ? 48 : 60;
             int spriteY = 105;
             int scrollerXStart = xo + 74;
@@ -128,7 +128,7 @@ public class StonecutterWidget extends UpgradeWidgetBase<StonecutterUpgrade> {
             this.resultArrowElement.renderTooltip(guiGraphics, mouseX, mouseY);
             if(this.displayRecipes) {
                 int edgeLeft = this.getWidgetSizeAndPos()[0] + 7;
-                int edgeTop = this.getWidgetSizeAndPos()[1] + 42;
+                int edgeTop = this.getWidgetSizeAndPos()[1] + 43;
                 int endIndex = this.startIndex + 12;
                 SelectableRecipe.SingleInputSet<StonecutterRecipe> visibleRecipes = this.getUpgrade().getVisibleRecipes();
 
@@ -154,7 +154,7 @@ public class StonecutterWidget extends UpgradeWidgetBase<StonecutterUpgrade> {
             }
             if(this.displayRecipes) {
                 int xo = this.getWidgetSizeAndPos()[0] + 7;
-                int yo = this.getWidgetSizeAndPos()[1] + 42;
+                int yo = this.getWidgetSizeAndPos()[1] + 43;
                 int endIndex = this.startIndex + 12;
 
                 for(int index = this.startIndex; index < endIndex; index++) {
@@ -169,7 +169,7 @@ public class StonecutterWidget extends UpgradeWidgetBase<StonecutterUpgrade> {
                 }
 
                 xo = this.getWidgetSizeAndPos()[0] + 74;
-                yo = this.getWidgetSizeAndPos()[1] + 46;
+                yo = this.getWidgetSizeAndPos()[1] + 44;
                 if(event.x() >= xo && event.x() < xo + 12 && event.y() >= yo && event.y() < yo + 54) {
                     this.scrolling = true;
                 }
@@ -181,7 +181,7 @@ public class StonecutterWidget extends UpgradeWidgetBase<StonecutterUpgrade> {
     @Override
     public boolean mouseDragged(final MouseButtonEvent event, final double dx, final double dy) {
         if(isTabOpened() && this.scrolling && this.isScrollBarActive()) {
-            int yscr = this.pos.y() + 46;
+            int yscr = this.pos.y() + 44;
             int yscr2 = yscr + 54;
             this.scrollOffs = ((float)event.y() - yscr - 7.5F) / (yscr2 - yscr - 15.0F);
             this.scrollOffs = Mth.clamp(this.scrollOffs, 0.0F, 1.0F);
