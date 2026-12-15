@@ -82,7 +82,6 @@ public class BackpackWrapper {
     //0 - off, 1 - on
     public int[] dataLoad = new int[]{1, 1, 1};
     private Predicate<UpgradeItem> upgradeFilter = ComponentUtils.ALL_UPGRADES;
-
     public Runnable saveHandler = () -> {
     };
     public Runnable abilityHandler = () -> {
@@ -122,7 +121,7 @@ public class BackpackWrapper {
      */
     @Deprecated
     public BackpackWrapper(ItemStack stack, int screenID, @Nullable Player player, @Nullable Level level, int index) {
-        this(stack, OpenContext.fromId(screenID), player, level, new int[]{1, 1, 1});
+        this(stack, OpenContext.fromId(screenID), player, level, ComponentUtils.LOAD_ALL.get());
         this.loadSkippedData();
         this.index = index;
     }
