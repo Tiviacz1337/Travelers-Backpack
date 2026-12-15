@@ -1,9 +1,8 @@
-🔧 Quick Stack and Transfer buttons now fill existing stacks first before using empty slots  
-🔧 Performance improvements & code cleanup  
-🐛 Fixed a bug that could get players kicked under specific conditions  
-🐛 Fixed an occasional issue with config lists after config reload  
-🐛 Fixed Dye Backpack advancement being granted for dyeing anything  
-🐛 Fixed a client crash that could occur under certain conditions  
+✨ Connecting to a server with a different Traveler's Backpack version is now blocked to prevent invalid bug reports  
+🔧 Magnet Upgrade performance improvements  
+🐛 Fixed backpack abilities not being removed correctly in some cases  
+🐛 Fixed slowness debuff from carrying too many backpacks not working correctly in different dimensions  
+🐛 Fixed pick block swapping items that can't be stored in a backpack into it  
 
 ⭐ Want to receive **Supporter Star Badge** for a **lifetime**? - [visit my Ko-Fi page](https://ko-fi.com/tiviacz1337)!  
 ![Banner](https://i.imgur.com/YY17RSb.png)
