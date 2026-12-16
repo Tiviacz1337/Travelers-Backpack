@@ -60,7 +60,9 @@ dependencies {
 
 	//LambDynamicLights
 	modCompileOnly("dev.lambdaurora.lambdynamiclights:lambdynamiclights-api:4.8.8+1.21.1")
-	modLocalRuntime("dev.lambdaurora.lambdynamiclights:lambdynamiclights-runtime:4.8.8+1.21.1")
+	if (!System.getenv("CI")) {
+		modLocalRuntime("dev.lambdaurora.lambdynamiclights:lambdynamiclights-runtime:4.8.8+1.21.1")
+	}
 
 	//Crafting Tweaks
 	modImplementation("maven.modrinth:balm:jiTpUYmp")
