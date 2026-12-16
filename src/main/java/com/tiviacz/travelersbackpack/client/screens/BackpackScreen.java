@@ -37,10 +37,14 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+import org.anti_ad.mc.ipn.api.IPNButton;
+import org.anti_ad.mc.ipn.api.IPNGuiHint;
 
 import java.util.*;
 
+// Keep the transfer button to the left of the backpack actions, including on wide screens with tanks.
 @Environment(EnvType.CLIENT)
+@IPNGuiHint(button = IPNButton.MOVE_TO_CONTAINER, horizontalOffset = 88)
 public class BackpackScreen extends AbstractBackpackScreen<BackpackBaseMenu> implements MenuAccess<BackpackBaseMenu> {
     public boolean tanksVisible;
     public Map<Class<?>, WidgetBase<?>> mappedWidgets = new HashMap<>();
