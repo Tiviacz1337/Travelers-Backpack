@@ -1,5 +1,6 @@
 plugins {
 	id 'fabric-loom' version '1.15-SNAPSHOT'
+	id "me.modmuss50.mod-publish-plugin" version "2.2.0"
 }
 
 version = "${mod_loader}-${minecraft_version}-${mod_version}"
@@ -192,5 +193,41 @@ java {
 jar {
 	from("LICENSE") {
 		rename { "${it}_${project.base.archivesName.get()}"}
+	}
+}
+
+publishMods {
+	displayName = "travelersbackpack-$mod_loader-$minecraft_version-$mod_version"
+	type = STABLE
+
+	file = remapJar.archiveFile
+
+	def changelogFile = file('CHANGELOG.md')
+	changelog = changelogFile.exists() ? changelogFile.text : 'CHANGELOG.md not found'
+
+	modLoaders.add("$mod_loader")
+
+	curseforge {
+		projectId = '541171'
+		version = mod_version
+		accessToken = providers.gradleProperty('CURSEFORGE_TOKEN')
+		minecraftVersions.add(minecraft_version)
+		javaVersions.add(JavaVersion.VERSION_21)
+		client = true
+		server = true
+
+		requires("fabric-api", "cardinal-components-api", "cloth-config")
+		optional("trinkets", "accessories", "lambdynamiclights", "crafting-tweaks", "polymorph", "comforts", "trashslot", "youre-in-grave-danger", "universal-graves", "jei", "roughly-enough-items", "emi")
+	}
+
+	modrinth {
+		projectId = 'rlloIFEV'
+		version = minecraft_version + "-" + mod_version
+		accessToken = providers.gradleProperty('MODRINTH_TOKEN')
+		minecraftVersions.add(minecraft_version)
+		environment = CLIENT_AND_SERVER
+
+		requires("fabric-api", "cardinal-components-api", "cloth-config")
+		optional("trinkets", "accessories", "lambdynamiclights", "crafting-tweaks", "polymorph", "comforts", "trashslot", "yigd", "universal-graves", "jei", "rei", "emi")
 	}
 }
