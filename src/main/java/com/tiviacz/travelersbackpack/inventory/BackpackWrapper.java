@@ -673,6 +673,8 @@ public class BackpackWrapper {
 
                 if(dataId == TOOLS_ID) {
                     sendDataToClients(ModDataComponents.TOOLS_CONTAINER.get());
+                } else if(dataId == STORAGE_ID) {
+                    syncPickItemsToOwner();
                 }
 
                 //Update comparator
@@ -726,7 +728,17 @@ public class BackpackWrapper {
             items.set(i, this.inventory.getStackInSlot(i));
         }
         this.stack.set(ModDataComponents.BACKPACK_CONTAINER, BackpackContainerContents.fromItems(items.size(), items));
+        syncPickItemsToOwner();
         this.saveHandler.run();
+    }
+
+    private void syncPickItemsToOwner() {
+        if(!getOpenContext().isEquipped() || TravelersBackpack.enableIntegration()) {
+            return;
+        }
+        if(getBackpackOwner() instanceof ServerPlayer owner && !owner.level().isClientSide) {
+            AttachmentUtils.getAttachment(owner).ifPresent(data -> data.synchronisePickItems(false));
+        }
     }
 
     public void applyLowestTickInterval() {

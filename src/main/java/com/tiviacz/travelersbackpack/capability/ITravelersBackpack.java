@@ -4,6 +4,8 @@ import com.tiviacz.travelersbackpack.inventory.BackpackWrapper;
 import net.minecraft.core.component.DataComponentMap;
 import net.minecraft.world.item.ItemStack;
 
+import java.util.List;
+
 public interface ITravelersBackpack {
     boolean hasBackpack();
 
@@ -26,4 +28,14 @@ public interface ITravelersBackpack {
     void synchronise();
 
     void synchronise(DataComponentMap map);
+
+    default List<ItemStack> getSyncedPickItems() {
+        return List.of();
+    }
+
+    default void setSyncedPickItems(List<ItemStack> items) {
+    }
+
+    default void synchronisePickItems(boolean force) {
+    }
 }
