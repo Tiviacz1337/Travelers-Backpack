@@ -1,8 +1,8 @@
 package com.tiviacz.travelersbackpack.mixin;
 
 import com.llamalad7.mixinextras.sugar.Local;
-import com.tiviacz.travelersbackpack.capability.AttachmentUtils;
 import com.tiviacz.travelersbackpack.network.ServerboundActionTagPacket;
+import com.tiviacz.travelersbackpack.util.PickBlockHelper;
 import net.minecraft.client.Minecraft;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.item.ItemStack;
@@ -22,12 +22,9 @@ public class MinecraftMixin {
             cancellable = true
     )
     public void onPickBlock(CallbackInfo ci, @Local boolean flag, @Local ItemStack itemstack, @Local Inventory inventory) {
-        if(AttachmentUtils.isWearingBackpack(Minecraft.getInstance().player)) {
-            int i = inventory.findSlotMatchingItem(itemstack);
-            if(i == -1 && !flag) { // Can't find in normal inventory, backpack equipped and no creative mode
-                ServerboundActionTagPacket.create(ServerboundActionTagPacket.PICK_ITEM, itemstack);
-                ci.cancel();
-            }
+        if(PickBlockHelper.shouldPickFromBackpack(Minecraft.getInstance().player, flag, inventory, itemstack)) {
+            ServerboundActionTagPacket.create(ServerboundActionTagPacket.PICK_ITEM, itemstack);
+            ci.cancel();
         }
     }
 }
